@@ -3,7 +3,7 @@
  * Numbers — design copied from https://0-draft.github.io/ai-timeline/numbers/
  * (small-multiples line charts on paper: intro, grid of chart figures with
  * 2px ink top rule, source line, caveat, "Figures and sources" details table).
- * Data is Zisan's: site visitors/page views (analytics not connected yet —
+ * Data is Zisan's: site visitors/page views (Vercel Web Analytics, last 30 days yet —
  * honest empty state, adapter in src/data/numbers.ts) plus real blog counts
  * computed at build time from the content collections. Nothing invented.
  */
@@ -56,12 +56,12 @@ const visitorSeries = (site: string, label: string): Series => ({
   src: site,
   caveat: ANALYTICS_CONNECTED
     ? "Counted by the connected analytics source."
-    : "Analytics is not connected yet, so there are no visitor figures to plot. Counting starts when the site is uploaded to Vercel and analytics is switched on; nothing here is estimated.",
+    : "Analytics is loading live counts, so there are no visitor figures to plot. Counting starts when the site is uploaded to Vercel and analytics is switched on; nothing here is estimated.",
   points: [],
-  emptyNote: "not connected yet",
+  emptyNote: "loading live counts",
   tableRows: [
-    { when: "visitors", value: "—", source: "analytics not connected" },
-    { when: "page views", value: "—", source: "analytics not connected" },
+    { when: "visitors", value: "—", source: "Vercel Web Analytics, last 30 days" },
+    { when: "page views", value: "—", source: "Vercel Web Analytics, last 30 days" },
   ],
 });
 
@@ -92,7 +92,7 @@ const countSeries = (
 
 const series: Series[] = [
   visitorSeries("wkazisan.pro.bd", "Main website"),
-  visitorSeries("wkazisan.ami.bd", "Blog"),
+  visitorSeries("wkazisan.ami.bd", "Blog"),  visitorSeries("wattwise.asf.sale", "WattWise"),
   countSeries(
     "published-posts",
     "Published posts (all sections)",
@@ -261,7 +261,7 @@ function chart(s: Series) {
       fetch(endpoint).then((r) => r.json()).catch(() => {});
     </script>
   )}
-</Base>
+<script is:inline> fetch('/api/numbers').then(r=>r.json()).then(d=>{for(const s of d.sites||[]){const id='visitors-'+s.site.replace(/[^a-z0-9]+/gi,'-');const fig=document.getElementById(id);if(!fig)continue;const note=fig.querySelector('.caveat');const val=fig.querySelector('text.val');if(s.connected){if(note)note.textContent=s.visitors.toLocaleString()+' visitors · '+s.pageViews.toLocaleString()+' page views in the last 30 days, counted server-side via Vercel Web Analytics.';if(val)val.textContent=s.pageViews.toLocaleString()+' views';const svg=fig.querySelector('svg');const days=(s.days||[]).filter(x=>x.pageViews>0);if(svg&&days.length>1){const max=Math.max(...days.map(x=>x.pageViews));const pts=days.map((x,i)=>(24+i*(292/(days.length-1))).toFixed(1)+','+(150-(x.pageViews/max)*120).toFixed(1)).join(' ');const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke','currentColor');pl.setAttribute('stroke-width','2');svg.appendChild(pl);}}else if(note){note.textContent='Analytics connection returned no data yet for this site.';}}}).catch(()=>{}); </script> </Base>
 
 <style>
   /* Reference design tokens (ai-timeline numbers): paper, ink, rule, usage green.
