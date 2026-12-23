@@ -1,0 +1,71 @@
+---
+import { getCollection } from "astro:content";
+import Section from "@/components/Section.astro";
+import Icon from "@/components/Icon.astro";
+const all = (await getCollection("blog", ({ data }) => !data.draft)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
+const flagged = all.filter((p) => p.data.featured);
+const featured = (flagged.length ? flagged : all).slice(0, 8);
+const total = featured.length;
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "2-digit" });
+const hue = (s: string) => [...s].reduce((a,c) => a + c.charCodeAt(0), 0) % 360;
+---
+<Section id="featured" title="Featured Articles">
+  <p class="text-muted mb-6 max-w-xl text-sm" data-reveal>Hand-picked from the notebook — automation, WattWise and the road so far.</p>
+  <div class="bleed" data-reveal style="--reveal-delay: 100ms">
+    <ul class="track" data-track tabindex="0" aria-label="Featured articles, scroll for more">
+      {featured.map((p, i) => (
+        <li class="slide flex flex-col" aria-roledescription="slide" aria-label={`${i+1} of ${total}: ${p.data.title}`}>
+          <a href={`/blog/blog/${p.id}/`} class="border-line group block overflow-hidden rounded-lg border">
+            <div class="flex aspect-[16/10] items-end p-5 lg:aspect-[16/9]" style={`background:linear-gradient(135deg,hsl(${hue(p.id)} 35% 16%),#1a1d26 70%)`}>
+              <p class="font-display text-heading text-xl font-semibold leading-snug group-hover:text-accent transition-colors">{p.data.title}</p>
+            </div>
+          </a>
+          <p class="font-mono text-accent mt-5 text-[0.7rem] lg:mt-3">{p.data.section} · {p.data.tags[0] ?? "notes"}</p>
+          <h3 class="mt-1 text-xl font-semibold"><a href={`/blog/blog/${p.id}/`} class="hover:text-accent transition-colors">{p.data.title}</a></h3>
+          <p class="text-body mt-2 text-[0.92rem] lg:line-clamp-2">{p.data.description}</p>
+          <div class="mt-auto flex items-center gap-x-4 pt-4 lg:pt-3">
+            <time datetime={p.data.date.toISOString()} class="font-mono text-faint text-xs">{fmt.format(p.data.date)}</time>
+            <a href={`/blog/blog/${p.id}/`} class="font-mono text-muted hover:text-accent inline-flex items-center gap-2 text-xs transition-colors">Read <Icon name="arrow" size={13} /></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-4 flex items-center gap-4 lg:mt-2">
+      <div class="bg-line h-px flex-1" aria-hidden="true"><span class="bg-accent block h-px w-0 transition-[width] duration-200" data-progress></span></div>
+      <span class="font-mono text-faint text-xs tabular-nums" data-counter aria-hidden="true">{pad(1)} / {pad(total)}</span>
+      <button type="button" class="carousel-btn" data-prev aria-label="Previous articles"><Icon name="arrow" size={16} class="rotate-180" /></button>
+      <button type="button" class="carousel-btn" data-next aria-label="Next articles"><Icon name="arrow" size={16} /></button>
+    </div>
+  </div>
+</Section>
+<style>
+  @media (min-width: 768px) { .bleed { margin-inline: calc(50% - min(50vw - 2.5rem, 680px)); } }
+  .track { position: relative; display: flex; gap: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-bottom: 1rem; }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 86%; scroll-snap-align: start; }
+  @media (min-width: 640px) { .slide { flex-basis: calc((100% - 1.5rem) / 2); } }
+  @media (min-width: 1200px) { .slide { flex-basis: calc((100% - 3rem) / 3); } }
+  .carousel-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-line); border-radius: 999px; color: var(--color-body); transition: color .2s var(--ease-swift), border-color .2s var(--ease-swift), opacity .2s var(--ease-swift); }
+  .carousel-btn:hover:not(:disabled), .carousel-btn:focus-visible { color: var(--color-accent); border-color: var(--color-accent); }
+  .carousel-btn:disabled { opacity: .35; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>("[data-track]");
+  if (track) {
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
+    const prev = document.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const next = document.querySelector<HTMLButtonElement>("[data-next]")!;
+    const counter = document.querySelector<HTMLElement>("[data-counter]");
+    const progress = document.querySelector<HTMLElement>("[data-progress]");
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const current = () => { let best = 0; slides.forEach((s,i) => { if (Math.abs(s.offsetLeft-track.scrollLeft) < Math.abs(slides[best].offsetLeft-track.scrollLeft)) best=i; }); return best; };
+    const perView = () => { const gap = parseFloat(getComputedStyle(track).columnGap) || 0; const w = slides[0].getBoundingClientRect().width; return Math.max(1, Math.round((track.clientWidth+gap)/(w+gap))); };
+    const update = () => { const max = track.scrollWidth-track.clientWidth; const atEnd = track.scrollLeft >= max-2; const n = perView(); const first = atEnd ? Math.max(0, slides.length-n) : current(); const last = Math.min(slides.length, first+n); if (counter) counter.textContent = n>1 ? `${pad(first+1)}–${pad(last)} / ${pad(slides.length)}` : `${pad(first+1)} / ${pad(slides.length)}`; if (progress) progress.style.width = `${max>0 ? (track.scrollLeft/max)*100 : 100}%`; prev.disabled = track.scrollLeft <= 2; next.disabled = atEnd; };
+    const go = (dir: number) => { const i = Math.max(0, Math.min(slides.length-1, current()+dir*perView())); track.scrollTo({ left: slides[i].offsetLeft }); };
+    prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener("resize", update); update();
+  }
+</script>

@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PostRows from "@/components/PostRows.astro";
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()) } }));
+}
+const { tag, posts } = Astro.props;
+---
+<Base title={`#${tag}`} description={`${posts.length} posts tagged ${tag} on Ahmed Zisan's blog.`}>
+  <div class="mx-auto max-w-3xl pt-36 pb-24">
+    <p class="font-mono text-accent mb-3 text-sm" data-reveal>/topics</p>
+    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>#{tag} <span class="text-muted text-xl">{posts.length}</span></h1>
+    <div class="mt-12"><PostRows posts={posts} /></div>
+    <p class="mt-10"><a href="/blog/topics" class="link font-mono text-xs">all topics →</a></p>
+  </div>
+</Base>

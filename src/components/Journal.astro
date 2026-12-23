@@ -1,6 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import Section from "@/components/Section.astro";
 
 /**
@@ -24,8 +23,8 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
     {/* Left: the blog */}
     <div class="flex flex-col">
       <p class="font-mono text-accent text-xs">/blog</p>
-      <h3 class="mt-1 text-lg font-medium">Field Notes</h3>
-      <p class="text-muted mt-2 text-sm">Writing on planning, robotics software, and whatever I'm building.</p>
+      <h3 class="mt-1 text-lg font-medium">Latest Writing</h3>
+      <p class="text-muted mt-2 text-sm">Automation, electrical work, poetry and whatever I am learning.</p>
 
       <ul class="mt-6 space-y-1">
         {
@@ -58,8 +57,8 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
     {/* Right: the photos */}
     <div class="border-line flex flex-col border-t pt-12 md:border-t-0 md:pt-0">
       <p class="font-mono text-accent text-xs">/photos</p>
-      <h3 class="mt-1 text-lg font-medium">Through the Lens</h3>
-      <p class="text-muted mt-2 text-sm">Places, light, and the occasional robot.</p>
+      <h3 class="mt-1 text-lg font-medium">Photos</h3>
+      <p class="text-muted mt-2 text-sm">Panels, places, and the occasional circuit.</p>
 
       <ul class="mt-6 grid grid-cols-2 gap-3">
         {
@@ -70,13 +69,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
                 class="group border-line bg-bg-raised relative block overflow-hidden rounded-lg border"
                 aria-label={`${photo.data.title}, in the photo gallery`}
               >
-                <Image
-                  src={photo.data.cover}
-                  alt={photo.data.description ?? photo.data.title}
-                  widths={[240, 480]}
-                  sizes="(min-width: 768px) 220px, 45vw"
-                  class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] lg:aspect-[4/3]"
-                />
+                <img src={photo.data.cover} alt={photo.data.description ?? photo.data.title} loading="lazy" class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] lg:aspect-[4/3]" />
                 <span class="font-mono absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2 text-[0.68rem] text-white/90">
                   {photo.data.title}
                 </span>

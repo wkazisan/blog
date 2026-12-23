@@ -1,9 +1,5 @@
 ---
-import { Image } from "astro:assets";
 import { site, spec, heroSummary } from "@/data/site";
-// The GitHub avatar (github.com/guilyx.png), committed so the build doesn't
-// depend on GitHub being reachable. Re-download it there if it changes.
-import avatar from "@/assets/avatar.jpg";
 ---
 
 {/*
@@ -35,14 +31,7 @@ import avatar from "@/assets/avatar.jpg";
           aria-hidden="true"
         >
         </div>
-        <Image
-          src={avatar}
-          alt={site.name}
-          widths={[192, 384, 720]}
-          sizes="(min-width: 1280px) 346px, 106px"
-          loading="eager"
-          class="relative aspect-square w-full rounded-full object-cover"
-        />
+        <img src="https://github.com/wkazisan.png?size=720" alt={site.name} width="720" height="720" loading="eager" class="relative aspect-square w-full rounded-full object-cover" />
       </div>
     </div>
 
@@ -64,8 +53,7 @@ import avatar from "@/assets/avatar.jpg";
         {site.tagline}
       </h2>
 
-      {/* Spec block — Erwin introduces himself as a YAML doc on GitHub; the
-          site borrows that register rather than a greeting. */}
+      {/* Spec block — spec rows, YAML-style. */}
       <dl class="mt-8 grid max-w-lg gap-y-2 sm:mt-9 sm:gap-y-1.5" data-reveal style="--reveal-delay: 350ms">
         {
           spec.map((row) => (
@@ -91,7 +79,7 @@ import avatar from "@/assets/avatar.jpg";
       </p>
 
       <div class="mt-9 flex flex-wrap items-center gap-5" data-reveal style="--reveal-delay: 600ms">
-        <a href="/blog/#projects" class="btn" data-obstacle>See the work</a>
+        <a href={site.portfolio} class="btn" data-obstacle>See the work</a>
         <a href={`mailto:${site.email}`} class="link font-mono -my-1.5 py-1.5 text-sm" data-obstacle>{site.email}</a>
       </div>
     </div>
@@ -106,9 +94,9 @@ import avatar from "@/assets/avatar.jpg";
   </p>
 
   <a
-    href="/blog/#about"
+    href="/blog/#featured"
     class="text-faint hover:text-accent absolute bottom-8 left-1/2 hidden -translate-x-1/2 transition-colors sm:block"
-    aria-label="Scroll to about section"
+    aria-label="Scroll to featured articles"
     data-reveal
     style="--reveal-delay: 1200ms"
   >

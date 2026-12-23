@@ -1,0 +1,19 @@
+---
+interface Props { posts: any[] }
+const { posts } = Astro.props;
+const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "2-digit" });
+---
+<ul class="space-y-2">
+  {posts.map((post) => (
+    <li>
+      <a href={`/blog/blog/${post.id}/`} class="group border-line hover:border-accent/40 hover:bg-bg-raised -mx-4 flex flex-col gap-1 rounded-lg border border-transparent px-4 py-5 transition-colors sm:flex-row sm:items-baseline sm:gap-6">
+        <time datetime={post.data.date.toISOString()} class="font-mono text-faint shrink-0 text-xs sm:w-28">{fmt.format(post.data.date)}</time>
+        <div>
+          <h2 class="group-hover:text-accent text-lg font-medium transition-colors">{post.data.title}</h2>
+          <p class="text-muted mt-1 text-sm">{post.data.description}</p>
+          {post.data.tags.length > 0 && <ul class="mt-2 flex flex-wrap gap-x-3">{post.data.tags.map((t: string) => <li class="chip">#{t}</li>)}</ul>}
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,45 @@
+---
+interface Post { data: { date: Date; tags: string[]; section: string } }
+interface Props { title: string; subtitle: string; posts: Post[]; unit?: string }
+const { title, subtitle, posts, unit = "posts" } = Astro.props;
+const tags = new Set(posts.flatMap((p) => p.data.tags));
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))].sort();
+const palette = ["#8b95f0", "#e0a458", "#58b09c", "#c4587a", "#7ab648", "#4a90c4", "#b48be0", "#c4b458"];
+const tagList = [...tags].sort();
+const color = (t: string) => palette[Math.max(0, tagList.indexOf(t)) % palette.length];
+const quarters = years.flatMap((y) => [0,1,2,3].map((q) => ({ y, q })))
+  .filter(({y,q}) => posts.some((p) => p.data.date.getFullYear() === y && Math.floor(p.data.date.getMonth()/3) === q));
+const maxQ = Math.max(1, ...quarters.map(({y,q}) => posts.filter((p) => p.data.date.getFullYear() === y && Math.floor(p.data.date.getMonth()/3) === q).length));
+const seg = (y: number, q: number) => {
+  const inQ = posts.filter((p) => p.data.date.getFullYear() === y && Math.floor(p.data.date.getMonth()/3) === q);
+  const byTag = new Map<string, number>();
+  inQ.forEach((p) => { const t = p.data.tags[0] ?? p.data.section; byTag.set(t, (byTag.get(t) ?? 0) + 1); });
+  return [...byTag.entries()];
+};
+---
+<header class="pt-36 pb-10" data-reveal>
+  <div class="grid items-end gap-10 lg:grid-cols-[1.2fr_1fr]">
+    <div>
+      <h1 class="text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
+      <p class="text-muted mt-4 max-w-xl">{subtitle}</p>
+      <dl class="mt-10 grid max-w-lg grid-cols-3 gap-6">
+        <div class="border-line border-t pt-3"><dt class="sr-only">{unit}</dt><dd class="text-heading text-3xl font-semibold">{posts.length}</dd><p class="font-mono text-faint mt-1 text-[0.68rem]">{unit}</p></div>
+        <div class="border-line border-t pt-3"><dt class="sr-only">topics</dt><dd class="text-heading text-3xl font-semibold">{tags.size}</dd><p class="font-mono text-faint mt-1 text-[0.68rem]">topics</p></div>
+        <div class="border-line border-t pt-3"><dt class="sr-only">years</dt><dd class="text-heading text-3xl font-semibold">{years.length}</dd><p class="font-mono text-faint mt-1 text-[0.68rem]">years</p></div>
+      </dl>
+    </div>
+    <figure>
+      <div class="flex h-36 items-end gap-2" role="img" aria-label={`${unit} per quarter, coloured by topic`}>
+        {quarters.map(({y,q}) => (
+          <div class="flex min-w-6 flex-1 flex-col-reverse overflow-hidden rounded-sm" title={`${y} Q${q+1}`}>
+            {seg(y,q).map(([t,n]) => <span style={`height:${(n/maxQ)*9}rem;background:${color(t)}`} class="block w-full"></span>)}
+          </div>
+        ))}
+      </div>
+      <figcaption class="font-mono text-faint mt-3 text-[0.68rem]">{unit} per quarter, coloured by topic. {years.join(" · ")}</figcaption>
+      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+        {tagList.slice(0,8).map((t) => <li class="font-mono text-faint flex items-center gap-1.5 text-[0.68rem]"><span class="inline-block h-2 w-2 rounded-sm" style={`background:${color(t)}`}></span>{t}</li>)}
+      </ul>
+    </figure>
+  </div>
+</header>

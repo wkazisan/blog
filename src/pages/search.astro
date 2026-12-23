@@ -1,0 +1,39 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "2-digit" });
+---
+<Base title="Search" description="Search posts on Ahmed Zisan's blog.">
+  <div class="mx-auto max-w-3xl pt-36 pb-24">
+    <p class="font-mono text-accent mb-3 text-sm" data-reveal>/search</p>
+    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Search</h1>
+    <input id="q" type="search" placeholder="Search titles and tags…" autofocus class="border-line bg-bg-raised text-heading placeholder:text-faint focus:border-accent mt-10 w-full rounded-lg border px-5 py-4 outline-none" />
+    <p id="count" class="font-mono text-faint mt-4 text-xs">{posts.length} posts</p>
+    <ul class="mt-6 space-y-2">
+      {posts.map((post) => (
+        <li class="result" data-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(" ")} ${post.data.section}`.toLowerCase()}>
+          <a href={`/blog/blog/${post.id}/`} class="group border-line hover:border-accent/40 hover:bg-bg-raised -mx-4 flex flex-col gap-1 rounded-lg border border-transparent px-4 py-4 transition-colors sm:flex-row sm:items-baseline sm:gap-6">
+            <time datetime={post.data.date.toISOString()} class="font-mono text-faint shrink-0 text-xs sm:w-28">{fmt.format(post.data.date)}</time>
+            <div><h2 class="group-hover:text-accent font-medium transition-colors">{post.data.title}</h2>
+            <p class="mt-1 flex flex-wrap gap-x-3">{post.data.tags.map((t) => <span class="chip">#{t}</span>)}</p></div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p id="empty" class="text-muted mt-10 hidden">No posts match that search.</p>
+  </div>
+  <script>
+    const q = document.getElementById("q") as HTMLInputElement;
+    const items = document.querySelectorAll<HTMLElement>(".result");
+    const count = document.getElementById("count")!;
+    const empty = document.getElementById("empty")!;
+    q.addEventListener("input", () => {
+      const needle = q.value.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((el) => { const hit = !needle || el.dataset.text!.includes(needle); el.style.display = hit ? "" : "none"; if (hit) shown++; });
+      count.textContent = `${shown} post${shown === 1 ? "" : "s"}`;
+      empty.classList.toggle("hidden", shown > 0);
+    });
+  </script>
+</Base>

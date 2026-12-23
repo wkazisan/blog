@@ -1,5 +1,7 @@
 ---
 import { nav, site } from "@/data/site";
+import Logo from "@/components/Logo.astro";
+import Icon from "@/components/Icon.astro";
 ---
 
 <header id="site-nav" class="fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out">
@@ -8,29 +10,13 @@ import { nav, site } from "@/data/site";
     aria-label="Primary"
   >
     <a href="/blog/" class="font-mono text-accent group flex items-center gap-2 text-sm" aria-label="Home">
-      {/* A route through three waypoints — the brand mark. */}
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 32 32"
-        fill="none"
-        class="transition-transform duration-500 group-hover:rotate-[120deg]"
-        aria-hidden="true"
-      >
-        <path d="M16 8.5 L8.5 21 L23.5 21" stroke="currentColor" stroke-width="1.1" opacity="0.45"
-        ></path>
-        <g fill="currentColor">
-          <circle cx="16" cy="8.5" r="2.1"></circle>
-          <circle cx="8.5" cy="21" r="2.1"></circle>
-          <circle cx="23.5" cy="21" r="2.1"></circle>
-        </g>
-      </svg>
-      <span class="text-faint hidden lg:inline">{site.handle}</span>
+      <Logo size={30} class="transition-transform duration-500 group-hover:-translate-y-0.5" />
+      <span class="text-heading hidden sm:inline">{site.name}</span>
     </a>
 
     <button
       id="nav-toggle"
-      class="text-accent z-50 -mr-2 p-2 xl:hidden"
+      class="text-accent z-50 -mr-2 p-2 lg:hidden"
       aria-label="Toggle menu"
       aria-expanded="false"
       aria-controls="nav-menu"
@@ -45,7 +31,7 @@ import { nav, site } from "@/data/site";
     {/* Desktop links live in the bar itself, once there's room for all of
         them on one line; below that, the drawer. Tighter gaps until 1440px
         keep all nine links and the résumé button on screen at 1280px. */}
-    <ol class="hidden items-center gap-5 xl:flex min-[1440px]:gap-8">
+    <ol class="hidden items-center gap-5 lg:flex min-[1440px]:gap-8">
       {
         nav.map((item) => (
           <li>
@@ -55,11 +41,8 @@ import { nav, site } from "@/data/site";
           </li>
         ))
       }
-      <li>
-        <a href={site.resume} target="_blank" rel="noopener noreferrer" class="btn !px-4 !py-2">
-          résumé
-        </a>
-      </li>
+      <li><a href="/blog/search" aria-label="Search posts" class="text-body hover:text-accent transition-colors"><Icon name="search" size={18} /></a></li>
+      <li><a href="/blog/rss.xml" aria-label="RSS feed" class="text-body hover:text-accent transition-colors"><Icon name="rss" size={18} /></a></li>
     </ol>
   </nav>
 </header>
@@ -73,7 +56,7 @@ import { nav, site } from "@/data/site";
 */}
 <ol
   id="nav-menu"
-  class="nav-drawer border-line bg-bg-raised fixed inset-y-0 right-0 z-40 flex w-[min(78vw,320px)] translate-x-full flex-col items-start justify-center gap-8 border-l px-10 shadow-2xl transition-transform duration-300 ease-out xl:hidden"
+  class="nav-drawer border-line bg-bg-raised fixed inset-y-0 right-0 z-40 flex w-[min(78vw,320px)] translate-x-full flex-col items-start justify-center gap-8 border-l px-10 shadow-2xl transition-transform duration-300 ease-out lg:hidden"
 >
   {
     nav.map((item) => (
@@ -84,14 +67,11 @@ import { nav, site } from "@/data/site";
       </li>
     ))
   }
-  <li>
-    <a href={site.resume} target="_blank" rel="noopener noreferrer" class="btn !px-4 !py-2">
-      résumé
-    </a>
-  </li>
+  <li><a href="/blog/search" class="font-mono text-body hover:text-accent text-base transition-colors">search</a></li>
+  <li><a href="/blog/rss.xml" class="font-mono text-body hover:text-accent text-base transition-colors">rss</a></li>
 </ol>
 
-<div id="nav-scrim" class="fixed inset-0 z-30 hidden bg-black/60 xl:hidden"></div>
+<div id="nav-scrim" class="fixed inset-0 z-30 hidden bg-black/60 lg:hidden"></div>
 
 <style>
   /* Hide-on-scroll-down state (class toggled by script) */

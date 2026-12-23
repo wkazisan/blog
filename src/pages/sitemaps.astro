@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
+const sections = ["blog", "poetry", "personal"] as const;
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))].sort((a,b) => b-a);
+const palette: Record<string,string> = { blog: "#8b95f0", poetry: "#c4587a", personal: "#58b09c" };
+const cell = (y: number, q: number, sec: string) => posts.filter((p) => p.data.section === sec && p.data.date.getFullYear() === y && Math.floor(p.data.date.getMonth()/3) === q);
+---
+<Base title="Sitemaps" description="Every post on Ahmed Zisan's blog, mapped by year, quarter and section.">
+  <div class="pt-36 pb-24">
+    <p class="font-mono text-accent mb-3 text-sm" data-reveal>/sitemaps</p>
+    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Sitemaps</h1>
+    <p class="text-muted mt-4 max-w-xl" data-reveal>Every post, mapped by year and quarter across the three sections. {posts.length} posts in total.</p>
+    <div class="mt-12 overflow-x-auto" data-reveal>
+      <table class="w-full min-w-[720px] border-collapse text-left">
+        <thead><tr class="border-line border-b">
+          <th class="font-mono text-faint py-3 pr-4 text-xs font-normal">period</th>
+          {sections.map((sec) => <th class="font-mono py-3 pr-4 text-xs font-normal" style={`color:${palette[sec]}`}>{sec} · {posts.filter((p)=>p.data.section===sec).length}</th>)}
+        </tr></thead>
+        <tbody>
+          {years.map((y) => [3,2,1,0].map((q) => {
+            const row = sections.map((sec) => cell(y,q,sec));
+            if (!row.some((c) => c.length)) return null;
+            return (
+              <tr class="border-line border-b align-top">
+                <th class="py-4 pr-4"><span class="text-heading text-lg font-semibold">{y}</span> <span class="font-mono text-faint text-xs">Q{q+1} · {row.flat().length}</span></th>
+                {row.map((c, i) => (
+                  <td class="py-4 pr-4">
+                    <ul class="space-y-2">{c.map((p) => (
+                      <li><a href={`/blog/blog/${p.id}/`} class="block rounded px-3 py-2 text-sm transition-colors hover:brightness-125" style={`background:${palette[sections[i]]}22;border-left:3px solid ${palette[sections[i]]}`}>{p.data.title}</a></li>
+                    ))}</ul>
+                  </td>
+                ))}
+              </tr>
+            );
+          }))}
+        </tbody>
+      </table>
+    </div>
+    <nav class="font-mono text-muted mt-12 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+      <a class="link" href="/blog/">home</a><a class="link" href="/blog/blog">blog</a><a class="link" href="/blog/topics">topics</a><a class="link" href="/blog/poetry">poetry</a><a class="link" href="/blog/personal">personal</a><a class="link" href="/blog/photos">photos</a><a class="link" href="/blog/rss.xml">rss</a>
+    </nav>
+  </div>
+</Base>

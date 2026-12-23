@@ -8,7 +8,7 @@ export async function GET(context) {
   );
   return rss({
     title: `${site.name} — Blog`,
-    description: "Writing on robotics, autonomy, and software.",
+    description: "Automation, electrical work, poetry and personal notes by Ahmed Zisan.",
     site: context.site,
     items: posts.map((post) => ({
       title: post.data.title,
