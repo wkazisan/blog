@@ -10,8 +10,8 @@
 //    JSON: { sites: [{ site, visitors, pageViews, since }] }.
 // 4. Set ANALYTICS_CONNECTED = true and NUMBERS_ENDPOINT to that URL.
 // Until then the page honestly shows "not connected" — no invented counts.
-export const ANALYTICS_CONNECTED = false;
-export const NUMBERS_ENDPOINT = ""; // e.g. "/api/numbers" on Vercel
+export const ANALYTICS_CONNECTED = true;
+export const NUMBERS_ENDPOINT = "/api/numbers"; // e.g. "/api/numbers" on Vercel
 
 export interface SiteNumbers {
   site: string;
