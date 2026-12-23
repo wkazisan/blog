@@ -31,7 +31,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
           latestPosts.map((post) => (
             <li>
               <a
-                href={`/blog/blog/${post.id}/`}
+                href={`/blog/${post.id}/`}
                 class="group hover:bg-bg-raised -mx-3 block rounded-lg px-3 py-3 transition-colors"
               >
                 <time datetime={post.data.date.toISOString()} class="font-mono text-faint text-[0.68rem]">
@@ -47,7 +47,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
       </ul>
 
       <p class="mt-auto pt-6">
-        <a href="/blog/blog" class="link font-mono -my-1.5 py-1.5 text-xs">all {posts.length} posts →</a>
+        <a href="/blog" class="link font-mono -my-1.5 py-1.5 text-xs">all {posts.length} posts →</a>
       </p>
     </div>
 
@@ -65,7 +65,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
           latestPhotos.map((photo) => (
             <li>
               <a
-                href="/blog/photos"
+                href="/photos"
                 class="group border-line bg-bg-raised relative block overflow-hidden rounded-lg border"
                 aria-label={`${photo.data.title}, in the photo gallery`}
               >
@@ -80,7 +80,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
       </ul>
 
       <p class="mt-auto pt-6">
-        <a href="/blog/photos" class="link font-mono -my-1.5 py-1.5 text-xs">all {photos.length} photos →</a>
+        <a href="/photos" class="link font-mono -my-1.5 py-1.5 text-xs">all {photos.length} photos →</a>
       </p>
     </div>
   </div>

@@ -14,6 +14,6 @@ const { tag, posts } = Astro.props;
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/topics</p>
     <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>#{tag} <span class="text-muted text-xl">{posts.length}</span></h1>
     <div class="mt-12"><PostRows posts={posts} /></div>
-    <p class="mt-10"><a href="/blog/topics" class="link font-mono text-xs">all topics →</a></p>
+    <p class="mt-10"><a href="/topics" class="link font-mono text-xs">all topics →</a></p>
   </div>
 </Base>

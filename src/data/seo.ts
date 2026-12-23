@@ -1,7 +1,7 @@
 // Single switch for preview vs final launch.
 // Preview: noindex + robots Disallow. At final launch set false,
 // remove base in astro.config.mjs, update site URL + robots.txt.
-export const PREVIEW_NOINDEX = true;
+export const PREVIEW_NOINDEX = false;
 
 export const PERSON_ID = "https://wkazisan.pro.bd/#person";
 
@@ -41,8 +41,8 @@ export const websiteSchema = {
     person,
     {
       "@type": "WebSite",
-      "@id": "https://wkazisan.pro.bd/blog/#website",
-      url: "https://wkazisan.pro.bd/blog/",
+      "@id": "https://wkazisan.ami.bd/#website",
+      url: "https://wkazisan.ami.bd/",
       name: "Ahmed Zisan — Blog",
       inLanguage: ["en", "bn"],
       author: { "@id": PERSON_ID },
@@ -50,8 +50,8 @@ export const websiteSchema = {
     },
     {
       "@type": "Blog",
-      "@id": "https://wkazisan.pro.bd/blog/#blog",
-      url: "https://wkazisan.pro.bd/blog/",
+      "@id": "https://wkazisan.ami.bd/#blog",
+      url: "https://wkazisan.ami.bd/",
       name: "Ahmed Zisan — Blog",
       description:
         "Notebook of Waiz Kuruni Ahmed Zisan (Ahmed Zisan): industrial automation, PLC, VFD, HMI, WattWise, poetry and personal notes.",

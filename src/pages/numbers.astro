@@ -45,7 +45,7 @@ const cumulative = (
     href: it.href,
   }));
 
-const postHref = (id: string) => `/blog/blog/${id}/`;
+const postHref = (id: string) => `/blog/${id}/`;
 const bySection = (s: string) => posts.filter((p) => p.data.section === s);
 const topics = [...new Set(posts.flatMap((p) => p.data.tags))];
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))].sort();
@@ -92,7 +92,7 @@ const countSeries = (
 
 const series: Series[] = [
   visitorSeries("wkazisan.pro.bd", "Main website"),
-  visitorSeries("wkazisan.pro.bd/blog", "Blog"),
+  visitorSeries("wkazisan.ami.bd", "Blog"),
   countSeries(
     "published-posts",
     "Published posts (all sections)",
@@ -134,7 +134,7 @@ const series: Series[] = [
     "Photos in the gallery",
     "Photos page collection",
     "Cumulative photos added to the gallery.",
-    photos.map((p) => ({ date: p.data.date, title: p.data.title, href: "/blog/photos/" })),
+    photos.map((p) => ({ date: p.data.date, title: p.data.title, href: "/photos/" })),
     "photos",
     "no photos yet",
   ),
@@ -149,7 +149,7 @@ const series: Series[] = [
       : [],
     emptyNote: "no topics yet",
     tableRows: topics.length
-      ? topics.map((t) => ({ when: "topic", value: t, source: "published posts", href: "/blog/topics/" }))
+      ? topics.map((t) => ({ when: "topic", value: t, source: "published posts", href: "/topics/" }))
       : [{ when: "—", value: "0 topics", source: "no topic given to a published post yet" }],
   },
 ];

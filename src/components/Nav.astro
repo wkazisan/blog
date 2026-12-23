@@ -9,7 +9,7 @@ import Icon from "@/components/Icon.astro";
     class="border-line/60 bg-bg/85 flex h-[72px] items-center justify-between border-b px-6 backdrop-blur-md sm:px-10"
     aria-label="Primary"
   >
-    <a href="/blog/" class="font-mono text-accent group flex items-center gap-2 text-sm" aria-label="Home">
+    <a href="/" class="font-mono text-accent group flex items-center gap-2 text-sm" aria-label="Home">
       <Logo size={30} class="transition-transform duration-500 group-hover:-translate-y-0.5" />
       <span class="text-heading hidden sm:inline">{site.name}</span>
     </a>
@@ -41,8 +41,8 @@ import Icon from "@/components/Icon.astro";
           </li>
         ))
       }
-      <li><a href="/blog/search" aria-label="Search posts" class="text-body hover:text-accent transition-colors"><Icon name="search" size={18} /></a></li>
-      <li><a href="/blog/rss.xml" aria-label="RSS feed" class="text-body hover:text-accent transition-colors"><Icon name="rss" size={18} /></a></li>
+      <li><a href="/search" aria-label="Search posts" class="text-body hover:text-accent transition-colors"><Icon name="search" size={18} /></a></li>
+      <li><a href="/rss.xml" aria-label="RSS feed" class="text-body hover:text-accent transition-colors"><Icon name="rss" size={18} /></a></li>
       <li><button id="theme-toggle" aria-label="Toggle day/night theme" class="text-body hover:text-accent transition-colors"><span data-theme-icon>◐</span></button></li>
     </ol>
   </nav>
@@ -68,8 +68,8 @@ import Icon from "@/components/Icon.astro";
       </li>
     ))
   }
-  <li><a href="/blog/search" class="font-mono text-body hover:text-accent text-base transition-colors">search</a></li>
-  <li><a href="/blog/rss.xml" class="font-mono text-body hover:text-accent text-base transition-colors">rss</a></li>
+  <li><a href="/search" class="font-mono text-body hover:text-accent text-base transition-colors">search</a></li>
+  <li><a href="/rss.xml" class="font-mono text-body hover:text-accent text-base transition-colors">rss</a></li>
   <li><button id="theme-toggle-m" class="font-mono text-body hover:text-accent text-base transition-colors">day / night</button></li>
 </ol>
 

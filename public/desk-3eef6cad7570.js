@@ -242,7 +242,7 @@ async function uploadImage(file) {
     method: "PUT",
     body: JSON.stringify({ message: `Upload image ${name} via blog admin`, content: btoa(bin), branch: BRANCH }),
   });
-  return "https://wkazisan.pro.bd/blog/images/uploads/" + name;
+  return "https://wkazisan.ami.bd/images/uploads/" + name;
 }
 
 $("tab-editor").onsubmit = async (e) => {

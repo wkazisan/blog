@@ -3,11 +3,11 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-// PREVIEW: base /blog + noindex (src/data/seo.ts PREVIEW_NOINDEX).
-// At final launch flip PREVIEW_NOINDEX, base and site together.
+// Final: root base at wkazisan.ami.bd (src/data/seo.ts PREVIEW_NOINDEX = false).
+// CMS desk and Numbers keep their own noindex.
 export default defineConfig({
-  site: "https://wkazisan.pro.bd",
-  base: "/blog",
+  site: "https://wkazisan.ami.bd",
+  base: "/",
   output: "static",
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },

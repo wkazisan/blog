@@ -28,7 +28,7 @@ const cell = (y: number, q: number, sec: string) => posts.filter((p) => p.data.s
                 {row.map((c, i) => (
                   <td class="py-4 pr-4">
                     <ul class="space-y-2">{c.map((p) => (
-                      <li><a href={`/blog/blog/${p.id}/`} class="block rounded px-3 py-2 text-sm transition-colors hover:brightness-125" style={`background:${palette[sections[i]]}22;border-left:3px solid ${palette[sections[i]]}`}>{p.data.title}</a></li>
+                      <li><a href={`/blog/${p.id}/`} class="block rounded px-3 py-2 text-sm transition-colors hover:brightness-125" style={`background:${palette[sections[i]]}22;border-left:3px solid ${palette[sections[i]]}`}>{p.data.title}</a></li>
                     ))}</ul>
                   </td>
                 ))}
@@ -39,7 +39,7 @@ const cell = (y: number, q: number, sec: string) => posts.filter((p) => p.data.s
       </table>
     </div>
     <nav class="font-mono text-muted mt-12 flex flex-wrap gap-x-6 gap-y-2 text-xs">
-      <a class="link" href="/blog/">home</a><a class="link" href="/blog/blog">blog</a><a class="link" href="/blog/topics">topics</a><a class="link" href="/blog/poetry">poetry</a><a class="link" href="/blog/personal">personal</a><a class="link" href="/blog/photos">photos</a><a class="link" href="/blog/rss.xml">rss</a>
+      <a class="link" href="/">home</a><a class="link" href="/blog">blog</a><a class="link" href="/topics">topics</a><a class="link" href="/poetry">poetry</a><a class="link" href="/personal">personal</a><a class="link" href="/photos">photos</a><a class="link" href="/rss.xml">rss</a>
     </nav>
   </div>
 </Base>

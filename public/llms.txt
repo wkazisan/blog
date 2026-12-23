@@ -4,13 +4,13 @@
 
 ## Main sites
 - Portfolio: https://wkazisan.pro.bd
-- Blog: https://wkazisan.pro.bd/blog/
+- Blog: https://wkazisan.ami.bd/
 - WattWise electrical calculators: https://wattwise.asf.sale
 
 ## Sections
-- Blog posts: https://wkazisan.pro.bd/blog/blog/
-- Personal: https://wkazisan.pro.bd/blog/personal/
-- Poetry: https://wkazisan.pro.bd/blog/poetry/
-- Topics: https://wkazisan.pro.bd/blog/topics/
-- Photos: https://wkazisan.pro.bd/blog/photos/
-- RSS: https://wkazisan.pro.bd/blog/rss.xml
+- Blog posts: https://wkazisan.ami.bd/blog/
+- Personal: https://wkazisan.ami.bd/personal/
+- Poetry: https://wkazisan.ami.bd/poetry/
+- Topics: https://wkazisan.ami.bd/topics/
+- Photos: https://wkazisan.ami.bd/photos/
+- RSS: https://wkazisan.ami.bd/rss.xml

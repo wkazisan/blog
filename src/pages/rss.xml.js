@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 
-const SITE = "https://wkazisan.pro.bd/blog";
+const SITE = "https://wkazisan.ami.bd";
 const esc = (s = "") =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const cdata = (s = "") => `<![CDATA[${String(s).replace(/\]\]>/g, "]]]]><![CDATA[>")}]]>`;

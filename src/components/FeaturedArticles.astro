@@ -18,7 +18,7 @@ const hue = (s: string) => [...s].reduce((a,c) => a + c.charCodeAt(0), 0) % 360;
     <ul class="track" data-track tabindex="0" aria-label="Featured articles, scroll for more">
       {featured.map((p, i) => (
         <li class="slide flex flex-col" aria-roledescription="slide" aria-label={`${i+1} of ${total}: ${p.data.title}`}>
-          <a href={`/blog/blog/${p.id}/`} class="border-line group block overflow-hidden rounded-lg border">
+          <a href={`/blog/${p.id}/`} class="border-line group block overflow-hidden rounded-lg border">
             {p.data.cover ? (
               <img src={p.data.cover} alt={p.data.coverAlt ?? p.data.title} width="1200" height="675" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:aspect-[16/9]" />
             ) : (
@@ -28,11 +28,11 @@ const hue = (s: string) => [...s].reduce((a,c) => a + c.charCodeAt(0), 0) % 360;
             )}
           </a>
           <p class="font-mono text-accent mt-5 text-[0.7rem] lg:mt-3">{p.data.section}{p.data.tags[0] ? ` · ${p.data.tags[0]}` : ""}</p>
-          <h3 class="mt-1 text-xl font-semibold"><a href={`/blog/blog/${p.id}/`} class="hover:text-accent transition-colors">{p.data.title}</a></h3>
+          <h3 class="mt-1 text-xl font-semibold"><a href={`/blog/${p.id}/`} class="hover:text-accent transition-colors">{p.data.title}</a></h3>
           <p class="text-body mt-2 text-[0.92rem] lg:line-clamp-2">{p.data.description}</p>
           <div class="mt-auto flex items-center gap-x-4 pt-4 lg:pt-3">
             <time datetime={p.data.date.toISOString()} class="font-mono text-faint text-xs">{fmt.format(p.data.date)}</time>
-            <a href={`/blog/blog/${p.id}/`} class="font-mono text-muted hover:text-accent inline-flex items-center gap-2 text-xs transition-colors">Read <Icon name="arrow" size={13} /></a>
+            <a href={`/blog/${p.id}/`} class="font-mono text-muted hover:text-accent inline-flex items-center gap-2 text-xs transition-colors">Read <Icon name="arrow" size={13} /></a>
           </div>
         </li>
       ))}

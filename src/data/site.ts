@@ -12,7 +12,7 @@ export const site = {
   role: settings.role,
   tagline: settings.hero.headline,
   description: settings.description,
-  url: "https://wkazisan.pro.bd/blog",
+  url: "https://wkazisan.ami.bd",
   email: settings.email,
   location: settings.location,
   portfolio: settings.hero.seeWorkUrl,

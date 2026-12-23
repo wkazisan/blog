@@ -111,7 +111,7 @@ const segHeight = (count: number) => `${((count / maxQuarter) * 100).toFixed(1)}
           ) : (
             topics.map((t) => (
               <li>
-                <a href={`/blog/topics/${encodeURIComponent(t.tag)}/`}>
+                <a href={`/topics/${encodeURIComponent(t.tag)}/`}>
                   <span class="tag">{t.tag}</span>
                   <span class="n num">{t.n}</span>
                   <span class="range kicker">{t.range}</span>
