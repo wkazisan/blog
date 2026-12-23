@@ -10,7 +10,7 @@ export const site = {
   tagline: "Leading robotics teams from the lab to the field.",
   description:
     "Erwin Lejeune is Head of Robotics at SIRB.AI in Abu Dhabi: a technical lead across AMR navigation, fleet management and fault management, who has led robotics teams in the lab and in the field since 2021, and helps teams use AI responsibly. ROS 2, C++, Python, Go.",
-  url: "https://v4.elejeune.me",
+  url: "https://wkazisan.pro.bd/blog",
   email: "erwin.lejeune15@gmail.com",
   location: "Abu Dhabi, UAE",
   resume: "https://resume.elejeune.me",
@@ -35,15 +35,15 @@ export const site = {
 } as const;
 
 export const nav = [
-  { label: "background", href: "/#about" },
-  { label: "agentic era", href: "/#agentic" },
-  { label: "experiences", href: "/#experience" },
-  { label: "systems", href: "/#systems" },
-  { label: "projects", href: "/#projects" },
-  { label: "open source", href: "/#open-source" },
-  { label: "contact", href: "/#contact" },
-  { label: "blog", href: "/blog" },
-  { label: "photos", href: "/photos" },
+  { label: "background", href: "/blog/#about" },
+  { label: "agentic era", href: "/blog/#agentic" },
+  { label: "experiences", href: "/blog/#experience" },
+  { label: "systems", href: "/blog/#systems" },
+  { label: "projects", href: "/blog/#projects" },
+  { label: "open source", href: "/blog/#open-source" },
+  { label: "contact", href: "/blog/#contact" },
+  { label: "blog", href: "/blog/blog" },
+  { label: "photos", href: "/blog/photos" },
 ] as const;
 
 export const about = {
@@ -494,8 +494,8 @@ export const featured: Project[] = [
     github: "https://github.com/guilyx/grip",
     external: "https://guilyx.github.io/grip/",
     externalLabel: "Read the docs",
-    video: "/media/grip-promo.mp4",
-    videoPoster: "/media/grip-poster.jpg",
+    video: "/blog/media/grip-promo.mp4",
+    videoPoster: "/blog/media/grip-poster.jpg",
   },
   {
     title: "PyMAPF",
@@ -507,8 +507,8 @@ export const featured: Project[] = [
     github: "https://github.com/APLA-Toolbox/pymapf",
     external: "https://apla-toolbox.github.io/pymapf/",
     externalLabel: "Open the playground",
-    video: "/media/pymapf-promo.mp4",
-    videoPoster: "/media/pymapf-poster.png",
+    video: "/blog/media/pymapf-promo.mp4",
+    videoPoster: "/blog/media/pymapf-poster.png",
   },
   {
     title: "PythonPDDL",
@@ -520,8 +520,8 @@ export const featured: Project[] = [
     github: "https://github.com/APLA-Toolbox/pythonpddl",
     external: "https://apla-toolbox.github.io/PythonPDDL/",
     externalLabel: "Open the workbench",
-    video: "/media/jupyddl-promo.mp4",
-    videoPoster: "/media/jupyddl-poster.png",
+    video: "/blog/media/jupyddl-promo.mp4",
+    videoPoster: "/blog/media/jupyddl-poster.png",
   },
   {
     title: "roue",
@@ -532,8 +532,8 @@ export const featured: Project[] = [
     github: "https://github.com/guilyx/roue",
     external: "https://guilyx.github.io/roue/",
     externalLabel: "Visit the site",
-    video: "/media/roue-promo.mp4",
-    videoPoster: "/media/roue-poster.jpg",
+    video: "/blog/media/roue-promo.mp4",
+    videoPoster: "/blog/media/roue-poster.jpg",
   },
   {
     title: "rostree",
@@ -543,8 +543,8 @@ export const featured: Project[] = [
     layer: "machine",
     github: "https://github.com/guilyx/rostree",
     external: "https://guilyx.github.io/rostree",
-    video: "/media/rostree-promo.mp4",
-    videoPoster: "/media/rostree-poster.png",
+    video: "/blog/media/rostree-promo.mp4",
+    videoPoster: "/blog/media/rostree-poster.png",
   },
   {
     title: "flybots",
@@ -554,8 +554,8 @@ export const featured: Project[] = [
     layer: "field",
     github: "https://github.com/guilyx/flybots",
     external: "https://guilyx.github.io/flybots/",
-    video: "/media/flybots-promo.mp4",
-    videoPoster: "/media/flybots-poster.jpg",
+    video: "/blog/media/flybots-promo.mp4",
+    videoPoster: "/blog/media/flybots-poster.jpg",
   },
   {
     title: "Clanker Labs",
@@ -568,8 +568,8 @@ export const featured: Project[] = [
     github: "https://github.com/Clanker-Labs",
     external: "https://clanker-labs.github.io/clanker-labs-public/",
     externalLabel: "Visit the site",
-    video: "/media/clanker-labs-promo.mp4",
-    videoPoster: "/media/clanker-labs-poster.png",
+    video: "/blog/media/clanker-labs-promo.mp4",
+    videoPoster: "/blog/media/clanker-labs-poster.png",
   },
   {
     title: "Unchained Labs",
@@ -582,8 +582,8 @@ export const featured: Project[] = [
     github: "https://github.com/Unchained-Labs",
     external: "https://unchainedlabs.dev/",
     externalLabel: "Visit the site",
-    video: "/media/kymatics-promo.mp4",
-    videoPoster: "/media/kymatics-poster.png",
+    video: "/blog/media/kymatics-promo.mp4",
+    videoPoster: "/blog/media/kymatics-poster.png",
   },
 ];
 

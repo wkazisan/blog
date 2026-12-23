@@ -5,7 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://v4.elejeune.me",
+  site: "https://wkazisan.pro.bd",
+  base: "/blog",
   output: "static",
   integrations: [sitemap()],
   vite: {

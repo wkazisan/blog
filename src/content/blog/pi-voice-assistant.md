@@ -28,7 +28,7 @@ Assembly is a screwdriver job: heatsinks on the Pi, the Pi onto the screen's mou
 
 ## The loop
 
-<img src="/media/blog/pi-voice-loop.svg" alt="The voice loop: wake word and voice on the Pi, speech-to-text and Claude in the cloud, the answer on the screen" />
+<img src="/blog/media/blog/pi-voice-loop.svg" alt="The voice loop: wake word and voice on the Pi, speech-to-text and Claude in the cloud, the answer on the screen" />
 
 - **Wake word, on the Pi.** [openWakeWord](https://github.com/dscripka/openWakeWord) listening for "hey Claude". Nothing leaves the box until it fires.
 - **Speech to text, in the cloud.** After the wake word, the audio goes out to a speech-to-text API.
@@ -50,7 +50,7 @@ That weekend is turning into a task you can queue. Give an agent a device on you
 
 Then they keep going. The same agents can act as **SDEs**, software development engineers: write the integration, test it against the real device, open a pull request, and fix it when a firmware update breaks it. Devices stop being something a person hacks once and become something agents build and maintain on their own. The house turns into a codebase.
 
-<img src="/media/blog/rea-to-sde.svg" alt="Reverse-engineering agents map a device, SDE agents build and maintain its integration, a review gate, and it lands as a tile and a voice tool" />
+<img src="/blog/media/blog/rea-to-sde.svg" alt="Reverse-engineering agents map a device, SDE agents build and maintain its integration, a review gate, and it lands as a tile and a voice tool" />
 
 My job moves up a level: pick the targets, set the rules, review the diffs. I wrote [grip](https://github.com/guilyx/grip) because I don't think anyone should push code they can't explain, and that applies twice to a driver for a device in my home that an agent wrote.
 

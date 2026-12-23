@@ -22,7 +22,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day
         posts.map((post, i) => (
           <li data-reveal style={`--reveal-delay: ${Math.min(i, 5) * 80}ms`}>
             <a
-              href={`/blog/${post.id}/`}
+              href={`/blog/blog/${post.id}/`}
               class="group border-line hover:border-accent/40 hover:bg-bg-raised -mx-4 flex flex-col gap-1 rounded-lg border border-transparent px-4 py-5 transition-colors sm:flex-row sm:items-baseline sm:gap-6"
             >
               <time

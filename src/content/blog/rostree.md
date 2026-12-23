@@ -15,7 +15,7 @@ A ROS 2 dependency graph is a **DAG, not a tree**. Something like `rcutils` sits
 
 The CLI (`rostree tree <pkg>`) is the quick one, but the TUI is what I actually use day to day:
 
-<img src="/media/blog/rostree-tui.png" alt="rostree's terminal UI showing an expanded dependency tree with a detail panel on the right" />
+<img src="/blog/media/blog/rostree-tui.png" alt="rostree's terminal UI showing an expanded dependency tree with a detail panel on the right" />
 
 And if I need to actually *show* someone a graph rather than read it, there's an HTML export that's fully self-contained — no CDN, no fonts, no network call of any kind:
 
@@ -23,8 +23,8 @@ And if I need to actually *show* someone a graph rather than read it, there's an
 rostree graph my_robot_bringup -f html --open
 ```
 
-<video controls preload="none" poster="/media/rostree-poster.png">
-  <source src="/media/rostree-promo.mp4" type="video/mp4" />
+<video controls preload="none" poster="/blog/media/rostree-poster.png">
+  <source src="/blog/media/rostree-promo.mp4" type="video/mp4" />
 </video>
 
 It never draws the whole graph at once, on purpose — a workspace drawn all at once is a hairball nobody opens twice. You're always looking at one package's neighbourhood: click to re-centre on it, hover to light up everything upstream and downstream and dim the rest, shift-click a second package to see the shortest paths between the two.
