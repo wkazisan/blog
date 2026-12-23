@@ -8,7 +8,7 @@ import Section from "@/components/Section.astro";
  * right, a vertical rule between them. On phones they stack, and the rule
  * turns horizontal.
  */
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date())).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const photos = (await getCollection("photos")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());

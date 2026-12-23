@@ -82,7 +82,7 @@ import Logo from "@/components/Logo.astro";
             <label>Date <input id="fDate" type="date" /></label>
             <label>Language <select id="fLang"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
           </div>
-          <label>Description (summary) <textarea id="fDesc" rows="2"></textarea></label>
+          <label>Description (summary) <span id="descCount" class="hint"></span><textarea id="fDesc" rows="2" maxlength="300"></textarea></label>
           <label>Topics (type a topic and press Enter — new topics appear in Topics automatically after publish; suggestions come only from topics already used)
             <input id="fTags" list="tagList" placeholder="Type a topic, press Enter" autocomplete="off" /><datalist id="tagList"></datalist>
           </label>
@@ -90,6 +90,7 @@ import Logo from "@/components/Logo.astro";
           <label>Cover image <input id="fCoverFile" type="file" accept="image/*" /></label>
           <label>…or cover image URL <input id="fCover" placeholder="https://…" /></label>
           <img id="coverPreview" alt="" hidden />
+          <label>Cover image alt text (for accessibility / SEO) <input id="fCoverAlt" placeholder="Describe the cover image" /></label>
           <div class="toolbar" role="toolbar" aria-label="Formatting">
             <button type="button" data-cmd="bold"><b>B</b></button>
             <button type="button" data-cmd="italic"><i>I</i></button>
@@ -98,14 +99,33 @@ import Logo from "@/components/Logo.astro";
             <button type="button" data-cmd="insertUnorderedList">• List</button>
             <button type="button" data-cmd="insertOrderedList">1. List</button>
             <button type="button" data-block="BLOCKQUOTE">Quote</button>
+            <button type="button" data-cmd="strikeThrough"><s>S</s></button>
+            <button type="button" id="hrBtn">― Line</button>
+            <button type="button" id="tableBtn">Table</button>
+            <button type="button" data-cmd="undo">↩</button>
+            <button type="button" data-cmd="redo">↪</button>
+            <button type="button" data-cmd="removeFormat">Clear fmt</button>
             <button type="button" id="codeBtn">Code</button>
             <select id="codeLang" aria-label="Code language" style="width:auto;margin:0;padding:6px">
-              <option value="st">Structured Text (ST)</option><option value="c">C</option><option value="cpp">C++</option>
-              <option value="arduino">Arduino</option><option value="python">Python</option><option value="javascript">JavaScript</option>
-              <option value="typescript">TypeScript</option><option value="html">HTML</option><option value="css">CSS</option>
-              <option value="bash">Bash</option><option value="json">JSON</option><option value="yaml">YAML</option>
-              <option value="sql">SQL</option><option value="rust">Rust</option><option value="matlab">MATLAB</option>
-              <option value="gcode">G-code</option><option value="text">Plain text</option>
+              <optgroup label="Electrical / PLC">
+                <option value="st">Structured Text (PLC ST)</option><option value="ladder">Ladder Logic</option>
+                <option value="arduino">Arduino</option><option value="c">C</option><option value="cpp">C++</option>
+                <option value="matlab">MATLAB</option><option value="gcode">G-code</option>
+              </optgroup>
+              <optgroup label="Programming">
+                <option value="rust">Rust</option><option value="java">Java</option>
+                <option value="typescript">TypeScript</option><option value="javascript">JavaScript</option>
+                <option value="python">Python</option><option value="csharp">C#</option>
+                <option value="go">Go</option><option value="php">PHP</option>
+                <option value="kotlin">Kotlin</option><option value="swift">Swift</option>
+                <option value="dart">Dart</option>
+              </optgroup>
+              <optgroup label="Web / data / shell">
+                <option value="html">HTML</option><option value="css">CSS</option>
+                <option value="json">JSON</option><option value="yaml">YAML</option>
+                <option value="sql">SQL</option><option value="bash">Bash</option>
+                <option value="powershell">PowerShell</option><option value="text">Plain text</option>
+              </optgroup>
             </select>
             <button type="button" id="codeBlockBtn">Code block</button>
             <button type="button" id="linkBtn">Link</button>
@@ -113,14 +133,18 @@ import Logo from "@/components/Logo.astro";
             <input id="inlineImg" type="file" accept="image/*" hidden />
           </div>
           <div id="editor" contenteditable="true" aria-label="Post content"></div>
+          <p class="hint" id="editorMeta"><span id="wordCount">0 words · 0 min read</span> · <span id="autosaveState">Autosave on (this browser)</span></p>
+          <p class="hint">Shortcuts: Ctrl+B bold · Ctrl+I italic · Ctrl+K link · Ctrl+Shift+C code block (uses selected language) · Tab inside a code block indents. Future date = scheduled: the post stays hidden and goes live on that date (site rebuilds daily).</p>
+          <label class="checks"><input id="livePreview" type="checkbox" style="width:auto" /> Live preview below</label>
+          <article id="livePreviewBody" class="previewPane" hidden></article>
           <div class="row checks">
             <label><input id="fDraft" type="checkbox" /> Draft (hidden)</label>
             <label><input id="fFeatured" type="checkbox" /> Featured article</label>
           </div>
           <details>
             <summary>SEO (optional)</summary>
-            <label>SEO title <input id="fSeoTitle" /></label>
-            <label>SEO description <textarea id="fSeoDesc" rows="2"></textarea></label>
+            <label>SEO title <span id="seoTitleCount" class="hint"></span><input id="fSeoTitle" maxlength="90" /></label>
+            <label>SEO description <span id="seoDescCount" class="hint"></span><textarea id="fSeoDesc" rows="2" maxlength="200"></textarea></label>
           </details>
           <div class="row">
             <button type="button" id="previewBtn" class="ghost">Preview</button>
@@ -141,6 +165,7 @@ import Logo from "@/components/Logo.astro";
           <h2>Upload photo</h2>
           <label>Title <input id="pTitle" /></label>
           <label>Location <input id="pLocation" placeholder="Mymensingh, Bangladesh" /></label>
+          <label>Alt text / description <input id="pAlt" placeholder="Describe the photo" /></label>
           <label>Photo <input id="pFile" type="file" accept="image/*" /></label>
           <button id="photoBtn" class="primary">Upload to gallery</button>
           <ul id="photoList" class="list"></ul>

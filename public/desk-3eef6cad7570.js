@@ -73,6 +73,7 @@ function mdToHtml(md) {
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/~~([^~]+)~~/g, "<s>$1</s>")
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
   const out = []; let list = null;
@@ -87,6 +88,7 @@ function mdToHtml(md) {
     const h = line.match(/^(#{1,4})\s+(.*)/), li = line.match(/^[-*]\s+(.*)/), ol = line.match(/^\d+[.)]\s+(.*)/);
     if (h) { if (list) { out.push(`</${list}>`); list = null; } out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`); }
     else if (li || ol) { const k = li ? "ul" : "ol"; if (list !== k) { if (list) out.push(`</${list}>`); out.push(`<${k}>`); list = k; } out.push(`<li>${inline((li || ol)[1])}</li>`); }
+    else if (/^(---|\*\*\*)$/.test(line)) { if (list) { out.push(`</${list}>`); list = null; } out.push("<hr>"); }
     else if (line.startsWith("> ")) { if (list) { out.push(`</${list}>`); list = null; } out.push(`<blockquote>${inline(line.slice(2))}</blockquote>`); }
     else { if (list) { out.push(`</${list}>`); list = null; } out.push(`<p>${inline(line)}</p>`); }
   }
@@ -102,6 +104,9 @@ function htmlToMd(node) {
       case "BR": return "\n";
       case "STRONG": case "B": return `**${inner}**`;
       case "EM": case "I": return `*${inner}*`;
+      case "S": case "STRIKE": case "DEL": return `~~${inner}~~`;
+      case "HR": return "\n\n---\n\n";
+      case "TABLE": { const rows=[...n.querySelectorAll("tr")].map(r=>[...r.children].map(c=>c.textContent.trim())); if(!rows.length) return ""; const head="| "+rows[0].join(" | ")+" |"; const sep="| "+rows[0].map(()=>"---").join(" | ")+" |"; const rest=rows.slice(1).map(r=>"| "+r.join(" | ")+" |"); return "\n\n"+[head,sep,...rest].join("\n")+"\n\n"; }
       case "PRE": return "\n\n```" + (n.dataset.lang || "text") + "\n" + n.textContent.replace(/\n$/, "") + "\n```\n\n";
       case "CODE": return "`" + inner + "`";
       case "A": return `[${inner}](${n.getAttribute("href") || ""})`;
@@ -186,7 +191,7 @@ $("linkBtn").onclick = () => { const u = prompt("Link URL:"); if (u) document.ex
 $("imgBtn").onclick = () => $("inlineImg").click();
 $("inlineImg").onchange = async () => {
   const f = $("inlineImg").files[0]; if (!f) return;
-  try { msg("Uploading image…"); const url = await uploadImage(f); document.execCommand("insertHTML", false, `<img src="${url}" alt="">`); msg("Image uploaded and inserted."); }
+  try { msg("Uploading image…"); const url = await uploadImage(f); const alt = prompt("Image alt text (describe the image):", "") || ""; document.execCommand("insertHTML", false, `<img src="${url}" alt="${alt.replace(/"/g, "&quot;")}">`); msg("Image uploaded and inserted."); }
   catch (e) { msg(e.message, true); }
 };
 
@@ -201,7 +206,7 @@ function editPost(p) {
   $("fDate").value = String(p.data.date || "").slice(0, 10);
   $("fDesc").value = p.data.description || "";
   selectedTags = [...(p.data.tags || [])]; $("fTags").value = ""; renderSelectedTags();
-  $("fCover").value = p.data.cover || ""; $("fCover").dispatchEvent(new Event("input"));
+  $("fCover").value = p.data.cover || ""; $("fCoverAlt").value = p.data.coverAlt || ""; $("fCover").dispatchEvent(new Event("input"));
   $("fDraft").checked = !!p.data.draft;
   $("fFeatured").checked = !!p.data.featured;
   $("fSeoTitle").value = p.data.seoTitle || "";
@@ -261,6 +266,7 @@ $("tab-editor").onsubmit = async (e) => {
       `draft: ${$("fDraft").checked}`,
     ];
     if (cover) fm.push(`cover: ${q(cover)}`);
+    if ($("fCoverAlt").value.trim()) fm.push(`coverAlt: ${q($("fCoverAlt").value.trim())}`);
     if ($("fSeoTitle").value.trim()) fm.push(`seoTitle: ${q($("fSeoTitle").value.trim())}`);
     if ($("fSeoDesc").value.trim()) fm.push(`seoDescription: ${q($("fSeoDesc").value.trim())}`);
     fm.push("---", "");
@@ -272,7 +278,9 @@ $("tab-editor").onsubmit = async (e) => {
     else if (posts.some((p) => p.path === path)) throw new Error("A post with this slug already exists — change the slug.");
     msg("Committing to GitHub…");
     await api(`/repos/${REPO}/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
-    msg($("fDraft").checked ? "Draft saved in GitHub. It is hidden from the site." : "Published! Committed to GitHub — site rebuilds in about a minute.");
+    const sched = $("fDate").value > new Date().toISOString().slice(0, 10);
+    msg($("fDraft").checked ? "Draft saved in GitHub. It is hidden from the site." : sched ? `Scheduled for ${$("fDate").value}. Hidden until that date, then it goes live automatically.` : "Published! Committed to GitHub — site rebuilds in about a minute.");
+    localStorage.removeItem(AUTOSAVE_KEY);
     clearEditor(); await loadAll(); showTab("posts");
   } catch (err) { msg(err.message, true); }
   btn.disabled = false;
@@ -296,7 +304,7 @@ $("photoBtn").onclick = async () => {
     msg("Uploading photo…");
     const url = await uploadImage(f);
     const slug = slugify(title);
-    const md = `---\ntitle: ${JSON.stringify(title)}\nlocation: ${JSON.stringify($("pLocation").value.trim())}\ndate: ${new Date().toISOString().slice(0, 10)}\ncover: ${JSON.stringify(url)}\ndescription: ${JSON.stringify(title)}\n---\n`;
+    const md = `---\ntitle: ${JSON.stringify(title)}\nlocation: ${JSON.stringify($("pLocation").value.trim())}\ndate: ${new Date().toISOString().slice(0, 10)}\ncover: ${JSON.stringify(url)}\ndescription: ${JSON.stringify($("pAlt").value.trim() || title)}\n---\n`;
     await api(`/repos/${REPO}/contents/src/content/gallery/${slug}.md`, {
       method: "PUT",
       body: JSON.stringify({ message: `Add photo ${slug} via blog admin`, content: b64encode(md), branch: BRANCH }),
@@ -408,3 +416,86 @@ $("tab-settings").onsubmit = async (e) => {
 document.querySelector('[data-tab="settings"]').addEventListener("click", () => {
   if (!settingsObj) loadSettings().catch((e) => msg(e.message, true));
 });
+
+// ---- advanced editor: word count, live preview, autosave, shortcuts ----
+const AUTOSAVE_KEY = "wkazisan-cms-autosave";
+function editorStats() {
+  const text = $("editor").innerText.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  $("wordCount").textContent = `${words} words · ${Math.max(1, Math.round(words / 200))} min read`;
+  if ($("livePreview").checked) {
+    $("livePreviewBody").hidden = false;
+    $("livePreviewBody").innerHTML = `<h1>${$("fTitle").value.replace(/</g, "&lt;")}</h1>` + $("editor").innerHTML;
+  } else $("livePreviewBody").hidden = true;
+}
+let autosaveTimer = null;
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    if (editing) { $("autosaveState").textContent = "Editing saved post (autosave off)"; return; }
+    const data = {
+      title: $("fTitle").value, slug: $("fSlug").value, section: $("fSection").value,
+      date: $("fDate").value, lang: $("fLang").value, desc: $("fDesc").value,
+      tags: selectedTags, cover: $("fCover").value, coverAlt: $("fCoverAlt").value,
+      draft: $("fDraft").checked, featured: $("fFeatured").checked,
+      seoTitle: $("fSeoTitle").value, seoDesc: $("fSeoDesc").value,
+      html: $("editor").innerHTML, at: Date.now(),
+    };
+    if (!data.title && !data.html.trim()) return;
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+      $("autosaveState").textContent = "Autosaved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " (this browser)";
+    } catch {}
+  }, 800);
+}
+function restoreAutosave() {
+  try {
+    const d = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || "null");
+    if (!d || (!d.title && !d.html)) return;
+    if (!confirm(`Restore autosaved draft "${d.title || "untitled"}" from ${new Date(d.at).toLocaleString()}? Cancel discards it.`)) {
+      localStorage.removeItem(AUTOSAVE_KEY); return;
+    }
+    $("fTitle").value = d.title || ""; $("fSlug").value = d.slug || "";
+    $("fSection").value = d.section || "blog"; $("fDate").value = d.date || "";
+    $("fLang").value = d.lang || "en"; $("fDesc").value = d.desc || "";
+    selectedTags = d.tags || []; renderSelectedTags();
+    $("fCover").value = d.cover || ""; $("fCoverAlt").value = d.coverAlt || "";
+    $("fCover").dispatchEvent(new Event("input"));
+    $("fDraft").checked = !!d.draft; $("fFeatured").checked = !!d.featured;
+    $("fSeoTitle").value = d.seoTitle || ""; $("fSeoDesc").value = d.seoDesc || "";
+    $("editor").innerHTML = d.html || "";
+    editorStats(); counters();
+  } catch {}
+}
+function counters() {
+  $("descCount").textContent = `(${$("fDesc").value.length}/160 ideal)`;
+  $("seoTitleCount").textContent = `(${$("fSeoTitle").value.length}/60 ideal)`;
+  $("seoDescCount").textContent = `(${$("fSeoDesc").value.length}/160 ideal)`;
+}
+["fDesc", "fSeoTitle", "fSeoDesc"].forEach((id) => $(id).addEventListener("input", counters));
+$("editor").addEventListener("input", () => { editorStats(); scheduleAutosave(); });
+$("tab-editor").addEventListener("input", scheduleAutosave);
+$("livePreview").onchange = editorStats;
+$("fTitle").addEventListener("input", editorStats);
+$("hrBtn").onclick = () => { document.execCommand("insertHTML", false, "<hr><p><br></p>"); $("editor").focus(); editorStats(); };
+$("tableBtn").onclick = () => {
+  const rows = Math.min(20, Math.max(1, parseInt(prompt("Table rows (including header):", "3") || "0", 10)));
+  const cols = Math.min(8, Math.max(1, parseInt(prompt("Table columns:", "3") || "0", 10)));
+  if (!rows || !cols) return;
+  let html = "<table><tr>" + "<th>Header</th>".repeat(cols) + "</tr>";
+  for (let r = 1; r < rows; r++) html += "<tr>" + "<td>Cell</td>".repeat(cols) + "</tr>";
+  document.execCommand("insertHTML", false, html + "</table><p><br></p>");
+  $("editor").focus(); editorStats();
+};
+$("editor").addEventListener("keydown", (e) => {
+  const inPre = getSelection().anchorNode?.parentElement?.closest?.("pre");
+  if (e.key === "Tab" && inPre) { e.preventDefault(); document.execCommand("insertText", false, "  "); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("linkBtn").click(); }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "c") { e.preventDefault(); $("codeBlockBtn").click(); }
+});
+const _clearEditor = clearEditor;
+clearEditor = function () { _clearEditor(); editorStats(); counters(); };
+const _editPost = editPost;
+editPost = function (p) { _editPost(p); editorStats(); counters(); };
+counters(); editorStats();
+if (token) setTimeout(restoreAutosave, 1500);

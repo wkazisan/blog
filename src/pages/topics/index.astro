@@ -12,7 +12,7 @@
 import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date())).sort(
   (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
 );
 

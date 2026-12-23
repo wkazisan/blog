@@ -37,7 +37,7 @@ const mime = (url = "") =>
   url.endsWith(".png") ? "image/png" : url.endsWith(".webp") ? "image/webp" : url.endsWith(".gif") ? "image/gif" : "image/jpeg";
 
 export async function GET() {
-  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date())).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
   const now = new Date();

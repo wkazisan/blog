@@ -11,6 +11,7 @@ const blog = defineCollection({
     section: z.enum(["blog", "poetry", "personal"]).default("blog"),
     featured: z.boolean().default(false),
     cover: z.string().optional(),
+    coverAlt: z.string().optional(),
     updated: z.coerce.date().optional(),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),

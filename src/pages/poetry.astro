@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import StatsHeader from "@/components/StatsHeader.astro";
 import PostRows from "@/components/PostRows.astro";
-const posts = (await getCollection("blog", ({ data }) => !data.draft && data.section === "poetry")).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date() && data.section === "poetry")).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
 ---
 <Base title="Poetry" description="Poetry by Ahmed Zisan (আহাম্মেদ জিসান).">
   <StatsHeader title="Poems, and when" subtitle="কবিতা — written as আহাম্মেদ জিসান, submitted and published as it happens." posts={posts} unit="poems" />

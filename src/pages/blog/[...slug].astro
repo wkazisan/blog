@@ -6,7 +6,7 @@ import Icon from "@/components/Icon.astro";
 import { PERSON_ID } from "@/data/seo";
 
 export const getStaticPaths = (async () => {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  const posts = await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date());
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }) satisfies GetStaticPaths;
 
@@ -51,7 +51,7 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day:
         {post.data.tags.map((t) => <span class="text-faint ml-3">#{t}</span>)}
       </p>
     </header>
-    {post.data.cover && <img src={post.data.cover} alt={post.data.title} width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" class="border-line mb-10 aspect-[1200/630] w-full rounded-lg border object-cover" />}
+    {post.data.cover && <img src={post.data.cover} alt={post.data.coverAlt ?? post.data.title} width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" class="border-line mb-10 aspect-[1200/630] w-full rounded-lg border object-cover" />}
     <div class="prose">
       <Content />
     </div>

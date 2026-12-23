@@ -16,8 +16,19 @@ export default defineConfig({
   markdown: {
     shikiConfig: {
       theme: "night-owl",
-      langs: ["c", "cpp", "python", "javascript", "typescript", "html", "css", "bash", "json", "yaml", "sql", "rust", "matlab", "pascal", "text"],
-      langAlias: { st: "pascal", arduino: "cpp", gcode: "text" },
+      // Build-time highlighting only (no runtime JS). Every language the
+      // CMS code-block picker offers must be listed here.
+      langs: [
+        "rust", "java", "typescript", "javascript", "python", "c", "cpp",
+        "csharp", "go", "php", "kotlin", "swift", "dart", "sql", "bash",
+        "powershell", "html", "css", "json", "yaml", "matlab", "pascal", "text",
+      ],
+      langAlias: {
+        st: "pascal", structuredtext: "pascal", ladder: "text",
+        arduino: "cpp", gcode: "text", ts: "typescript", js: "javascript",
+        py: "python", sh: "bash", shell: "bash", cs: "csharp", kt: "kotlin",
+        yml: "yaml", plaintext: "text",
+      },
     },
   },
 });

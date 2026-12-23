@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import StatsHeader from "@/components/StatsHeader.astro";
 import PostRows from "@/components/PostRows.astro";
-const posts = (await getCollection("blog", ({ data }) => !data.draft && data.section === "personal")).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date() && data.section === "personal")).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
 ---
 <Base title="Personal" description="Personal notes by Ahmed Zisan.">
   <StatsHeader title="Personal notes, and when" subtitle="The personal side of the notebook: writing, work and learning in public." posts={posts} unit="notes" />
