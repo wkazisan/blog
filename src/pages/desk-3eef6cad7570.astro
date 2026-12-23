@@ -52,6 +52,7 @@ import Logo from "@/components/Logo.astro";
           <button data-tab="posts" class="tab active">Posts</button>
           <button data-tab="editor" class="tab">New post</button>
           <button data-tab="photos" class="tab">Photos</button>
+          <button data-tab="settings" class="tab">Site Settings</button>
         </nav>
         <p id="msg" class="msg" role="status"></p>
 
@@ -127,6 +128,13 @@ import Logo from "@/components/Logo.astro";
             <button type="button" id="newBtn" class="ghost">Clear / new</button>
           </div>
           <p class="hint">Publish commits the post to GitHub (wkazisan/blog, branch main). The site rebuilds itself in about a minute.</p>
+        </form>
+
+        <form id="tab-settings" class="tabpane card" hidden>
+          <h2>Site Settings</h2>
+          <p class="hint">Everything here is saved to <code>src/data/settings.json</code> in GitHub and the site rebuilds in about a minute. No code needed.</p>
+          <div id="settingsFields"></div>
+          <button type="submit" class="primary" id="settingsSave">Save settings</button>
         </form>
 
         <div id="tab-photos" class="tabpane card" hidden>

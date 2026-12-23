@@ -1,22 +1,23 @@
 ---
 import Base from "@/layouts/Base.astro";
 import { PERSON_ID } from "@/data/seo";
+import { settings } from "@/data/site";
+const page = settings.pages.portfolio;
 const schema = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   url: "https://wkazisan.pro.bd/blog/portfolio/",
-  name: "Ahmed Zisan portfolio",
+  name: page.title,
   mainEntity: { "@id": PERSON_ID },
 };
 ---
-<Base title="Ahmed Zisan portfolio" description="Portfolio of Waiz Kuruni Ahmed Zisan (Ahmed Zisan, Engineer Zisan) — diploma electrical engineer working with industrial automation, PLC, VFD and HMI in Bangladesh." schema={schema}>
+<Base title={page.title} description={page.description} schema={schema}>
   <div class="mx-auto max-w-3xl pt-36 pb-24">
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/portfolio</p>
-    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Ahmed Zisan portfolio</h1>
+    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>{page.title}</h1>
     <div class="text-body mt-8 space-y-5 leading-relaxed" data-reveal>
-      <p>Waiz Kuruni Ahmed Zisan — Ahmed Zisan, Engineer Zisan — is a diploma electrical engineer from Bangladesh working with industrial automation: Siemens PLC, VFD, HMI, motor control and control panel design. He is now studying for a BSc in EEE at Uttara University.</p>
-      <p>His portfolio collects his projects, experience and CV for diploma electrical, sub-assistant engineer and junior engineer roles, including WattWise, his free electrical calculator for Bangladesh.</p>
-      <p><a class="link" href="https://wkazisan.pro.bd">Visit the Ahmed Zisan portfolio at wkazisan.pro.bd →</a></p>
+      {page.body.split(/\n\n+/).map((para) => <p>{para}</p>)}
+      <p><a class="link" href={page.linkUrl}>{page.linkLabel}</a></p>
     </div>
   </div>
 </Base>

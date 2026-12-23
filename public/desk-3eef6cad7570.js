@@ -339,3 +339,72 @@ $("loginBtn").onclick = async () => {
 };
 $("logout").onclick = logoutNow;
 if (token) login(token).catch((e) => { $("loginMsg").textContent = e.message; $("loginMsg").classList.add("err"); });
+
+// ---- Site Settings (src/data/settings.json) ----
+let settingsObj = null, settingsSha = null;
+const SETTINGS_FIELDS = [
+  ["siteTitle","Site title"],["siteName","Site name"],["handle","Handle"],["role","Role"],
+  ["description","Site description","area"],["email","Email"],["location","Location"],
+  ["hero.name","Hero name"],["hero.headline","Hero headline"],["hero.photoUrl","Hero photo URL"],
+  ["hero.paragraph","Hero paragraph","area"],["hero.seeWorkLabel","See the work button label"],
+  ["hero.seeWorkUrl","See the work link"],["hero.spec","Hero spec rows (one per line: key = value)","spec"],
+  ["nav","Header menu (one per line: label | href | visible/hidden)","nav"],
+  ["footer.creditText","Footer credit text"],["footer.creditUrl","Footer credit link"],
+  ["footer.socials","Social links (one per line: Label | URL | icon)","socials"],
+  ["contact.heading","Contact heading"],["contact.paragraph","Contact paragraph","area"],
+  ["contact.location","Contact location"],["contact.buttonLabel","Contact button label"],
+  ["featured.slugs","Featured articles (post slugs, comma separated; empty = use Featured tick on posts)","slugs"],
+  ["pages.portfolio.title","Portfolio page title"],["pages.portfolio.description","Portfolio page description","area"],
+  ["pages.portfolio.body","Portfolio page content (blank line = new paragraph)","area"],
+  ["pages.portfolio.linkLabel","Portfolio link label"],["pages.portfolio.linkUrl","Portfolio link URL"],
+  ["pages.wattwise.title","WattWise page title"],["pages.wattwise.description","WattWise page description","area"],
+  ["pages.wattwise.body","WattWise page content (blank line = new paragraph)","area"],
+  ["pages.wattwise.linkLabel","WattWise link label"],["pages.wattwise.linkUrl","WattWise link URL"],
+  ["defaultTheme","Default theme (auto / light / dark)"],
+  ["seo.titleTemplate","SEO title template ({title} and {site})"],
+  ["seo.defaultDescription","SEO default description","area"],["seo.ogImage","SEO OG image URL"],
+  ["numbersVisible","Numbers page visible (true / false)"],
+];
+const getPath = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach((k) => a = a[k] ??= {}); a[ks.at(-1)] = v; };
+function fieldText(path, type) {
+  const v = getPath(settingsObj, path);
+  if (type === "spec") return (v || []).map((r) => `${r.key} = ${r.value}`).join("\n");
+  if (type === "nav") return (v || []).map((r) => `${r.label} | ${r.href} | ${r.visible === false ? "hidden" : "visible"}`).join("\n");
+  if (type === "socials") return (v || []).map((r) => `${r.label} | ${r.url} | ${r.icon}`).join("\n");
+  if (type === "slugs") return (v || []).join(", ");
+  return v ?? "";
+}
+function parseField(path, type, text) {
+  const lines = text.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (type === "spec") return lines.map((l) => { const i = l.indexOf("="); return { key: l.slice(0, i).trim(), value: l.slice(i + 1).trim() }; });
+  if (type === "nav") return lines.map((l) => { const [label, href, vis] = l.split("|").map((s) => s.trim()); return { label, href, visible: vis !== "hidden" }; });
+  if (type === "socials") return lines.map((l) => { const [label, url, icon] = l.split("|").map((s) => s.trim()); return { label, url, icon: icon || "link" }; });
+  if (type === "slugs") return text.split(",").map((s) => s.trim()).filter(Boolean);
+  if (path === "numbersVisible") return text.trim().toLowerCase() !== "false";
+  return text.trim();
+}
+async function loadSettings() {
+  const c = await api(`/repos/${REPO}/contents/src/data/settings.json?ref=${BRANCH}`);
+  settingsSha = c.sha;
+  settingsObj = JSON.parse(b64decode(c.content));
+  $("settingsFields").innerHTML = SETTINGS_FIELDS.map(([path, label, type], i) =>
+    `<label>${label}${type ? ` <textarea id="set-${i}" rows="${type === "area" || type === "spec" || type === "nav" || type === "socials" ? 4 : 2}"></textarea>` : ` <input id="set-${i}" />`}</label>`).join("");
+  SETTINGS_FIELDS.forEach(([path, , type], i) => { $("set-" + i).value = fieldText(path, type); });
+}
+$("tab-settings").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $("settingsSave"); btn.disabled = true;
+  try {
+    if (!settingsObj) await loadSettings();
+    SETTINGS_FIELDS.forEach(([path, , type], i) => setPath(settingsObj, path, parseField(path, type, $("set-" + i).value)));
+    const body = { message: "Update site settings via blog admin", content: b64encode(JSON.stringify(settingsObj, null, 2) + "\n"), branch: BRANCH, sha: settingsSha };
+    const r = await api(`/repos/${REPO}/contents/src/data/settings.json`, { method: "PUT", body: JSON.stringify(body) });
+    settingsSha = r.content.sha;
+    msg("Settings saved to GitHub — site rebuilds in about a minute.");
+  } catch (err) { msg(err.message, true); }
+  btn.disabled = false;
+};
+document.querySelector('[data-tab="settings"]').addEventListener("click", () => {
+  if (!settingsObj) loadSettings().catch((e) => msg(e.message, true));
+});

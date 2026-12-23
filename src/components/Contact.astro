@@ -13,8 +13,8 @@ import { contact, site } from "@/data/site";
       {contact.body.replace(/\s+/g, " ")}
     </p>
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a href={`mailto:${site.email}`} class="btn">Say hello</a>
-      <span class="font-mono text-faint text-xs">{site.location}</span>
+      <a href={`mailto:${site.email}`} class="btn">{contact.buttonLabel}</a>
+      <span class="font-mono text-faint text-xs">{contact.location}</span>
     </div>
   </div>
 </section>

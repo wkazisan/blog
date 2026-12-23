@@ -7,7 +7,7 @@ import "@/styles/global.css";
 import Nav from "@/components/Nav.astro";
 import Footer from "@/components/Footer.astro";
 import Loader from "@/components/Loader.astro";
-import { site } from "@/data/site";
+import { site, settings } from "@/data/site";
 import { PREVIEW_NOINDEX, websiteSchema } from "@/data/seo";
 
 interface Props {
@@ -24,10 +24,10 @@ interface Props {
   lang?: string;
 }
 
-const { title, description = site.description, loader = false, snap = false, image, ogType = "website", schema, noindex = false, lang = "en" } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const { title, description = settings.seo.defaultDescription || site.description, loader = false, snap = false, image, ogType = "website", schema, noindex = false, lang = "en" } = Astro.props;
+const pageTitle = title ? settings.seo.titleTemplate.replace("{title}", title).replace("{site}", site.name) : settings.siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = image ?? "https://wkazisan.pro.bd/og.png";
+const ogImage = image ?? settings.seo.ogImage;
 const crumbs = Astro.url.pathname.split("/").filter(Boolean);
 const breadcrumb = {
   "@context": "https://schema.org",
@@ -43,7 +43,7 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
 ---
 
 <!doctype html>
-<html lang={lang} class:list={[{ "snap-sections": snap }]}>
+<html lang={lang} data-default-theme={settings.defaultTheme} class:list={[{ "snap-sections": snap }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,9 +76,9 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
       // Day/night: saved choice wins; else system preference; else local time (06:00-18:00 light).
       try {
         var saved = localStorage.getItem("wkazisan-theme");
-        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light"
+        var dflt = document.documentElement.dataset.defaultTheme; var theme = saved || (dflt === "light" || dflt === "dark" ? dflt : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light"
           : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark"
-          : (new Date().getHours() >= 6 && new Date().getHours() < 18 ? "light" : "dark"));
+          : (new Date().getHours() >= 6 && new Date().getHours() < 18 ? "light" : "dark")));
         document.documentElement.dataset.theme = theme;
       } catch (e) { document.documentElement.dataset.theme = "dark"; }
     </script>

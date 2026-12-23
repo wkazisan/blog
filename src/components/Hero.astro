@@ -1,5 +1,5 @@
 ---
-import { site, spec, heroSummary } from "@/data/site";
+import { site, spec, heroSummary, settings } from "@/data/site";
 ---
 
 {/*
@@ -31,7 +31,7 @@ import { site, spec, heroSummary } from "@/data/site";
           aria-hidden="true"
         >
         </div>
-        <img src="https://github.com/wkazisan.png?size=720" alt={site.name} width="720" height="720" loading="eager" fetchpriority="high" decoding="async" class="relative aspect-square w-full rounded-full object-cover" />
+        <img src={settings.hero.photoUrl} alt={site.name} width="720" height="720" loading="eager" fetchpriority="high" decoding="async" class="relative aspect-square w-full rounded-full object-cover" />
       </div>
     </div>
 
@@ -79,7 +79,7 @@ import { site, spec, heroSummary } from "@/data/site";
       </p>
 
       <div class="mt-9 flex flex-wrap items-center gap-5" data-reveal style="--reveal-delay: 600ms">
-        <a href={site.portfolio} class="btn" data-obstacle>See the work</a>
+        <a href={site.portfolio} class="btn" data-obstacle>{settings.hero.seeWorkLabel}</a>
         <a href={`mailto:${site.email}`} class="link font-mono -my-1.5 py-1.5 text-sm" data-obstacle>{site.email}</a>
       </div>
     </div>

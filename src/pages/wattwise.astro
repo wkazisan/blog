@@ -1,26 +1,27 @@
 ---
 import Base from "@/layouts/Base.astro";
 import { PERSON_ID } from "@/data/seo";
+import { settings } from "@/data/site";
+const page = settings.pages.wattwise;
 const schema = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "WattWise electrical calculators",
-  url: "https://wattwise.asf.sale",
+  name: page.title,
+  url: page.linkUrl,
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Web",
   author: { "@id": PERSON_ID },
   creator: { "@id": PERSON_ID },
-  description: "Free electrical calculators for Bangladesh by Ahmed Zisan — cable sizing, motor, solar and panel calculations using Bangladesh-available sizes.",
+  description: page.description,
 };
 ---
-<Base title="WattWise electrical calculators" description="WattWise — free electrical calculators for Bangladesh by Ahmed Zisan: cable, motor, solar PV and panel calculations with Bangladesh-available sizes." schema={schema}>
+<Base title={page.title} description={page.description} schema={schema}>
   <div class="mx-auto max-w-3xl pt-36 pb-24">
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/wattwise</p>
-    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>WattWise electrical calculators</h1>
+    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>{page.title}</h1>
     <div class="text-body mt-8 space-y-5 leading-relaxed" data-reveal>
-      <p>WattWise is a free electrical-calculation website and app for Bangladesh, built by Ahmed Zisan. It covers cable sizing by current, resistance, voltage rating and voltage drop, motor calculations, solar PV and control-panel work — suggesting only sizes and types actually available in Bangladesh.</p>
-      <p>Every value is meant to be checked against real standards and site conditions before use. WattWise is open source and works offline as an Android app too.</p>
-      <p><a class="link" href="https://wattwise.asf.sale">Use the WattWise electrical calculators at wattwise.asf.sale →</a></p>
+      {page.body.split(/\n\n+/).map((para) => <p>{para}</p>)}
+      <p><a class="link" href={page.linkUrl}>{page.linkLabel}</a></p>
     </div>
   </div>
 </Base>

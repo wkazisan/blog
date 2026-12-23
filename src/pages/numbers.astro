@@ -10,6 +10,7 @@
 import Base from "@/layouts/Base.astro";
 import { getCollection } from "astro:content";
 import { ANALYTICS_CONNECTED, NUMBERS_ENDPOINT } from "@/data/numbers";
+import { settings } from "@/data/site";
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
   (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
@@ -175,7 +176,10 @@ function chart(s: Series) {
 }
 ---
 
-<Base title="Numbers" description="Visitor numbers for wkazisan.pro.bd and the blog, and the blog's own counts.">
+<Base title="Numbers" description="Visitor numbers for wkazisan.pro.bd and the blog, and the blog's own counts." noindex>
+  {settings.numbersVisible === false ? (
+    <div class="pt-36 pb-24"><h1 class="text-3xl font-semibold">Numbers</h1><p class="text-muted mt-4">This page is switched off in Site Settings.</p></div>
+  ) : (
   <div class="numbers">
     <div class="wrap">
       <section class="intro">
@@ -251,6 +255,7 @@ function chart(s: Series) {
     </div>
   </div>
 
+  )}
   {ANALYTICS_CONNECTED && NUMBERS_ENDPOINT && (
     <script define:vars={{ endpoint: NUMBERS_ENDPOINT }}>
       fetch(endpoint).then((r) => r.json()).catch(() => {});

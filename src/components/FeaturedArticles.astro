@@ -1,9 +1,11 @@
 ---
 import { getCollection } from "astro:content";
 import Section from "@/components/Section.astro";
+import { settings } from "@/data/site";
 import Icon from "@/components/Icon.astro";
 const all = (await getCollection("blog", ({ data }) => !data.draft)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
-const flagged = all.filter((p) => p.data.featured);
+const picked = (settings.featured.slugs || []).map((id) => all.find((p) => p.id === id)).filter(Boolean);
+const flagged = picked.length ? picked : all.filter((p) => p.data.featured);
 const featured = (flagged.length ? flagged : all).slice(0, 8);
 const total = featured.length;
 const pad = (n: number) => String(n).padStart(2, "0");

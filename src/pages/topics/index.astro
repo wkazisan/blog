@@ -1,30 +1,270 @@
 ---
+/**
+ * Topics — design copied from https://0-draft.github.io/ai-timeline/topics/
+ * (paper background, big intro, two-column topic list with 2px ink top rule;
+ * each row: mono tag + count, date-range kicker, and a 22px quarter strip
+ * with stacked bars). Data is Zisan's: topics are collected automatically
+ * from published posts (drafts excluded), bars stacked by section —
+ * blog / poetry / personal mapped to the reference track colours.
+ * Nothing is preset: with no tagged posts the list frame shows an honest
+ * empty note row instead of invented topics.
+ */
 import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
-const posts = (await getCollection("blog", ({ data }) => !data.draft));
-const counts = new Map<string, number>();
-posts.forEach((p) => p.data.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
-const topics = [...counts.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+
+const SECTIONS = ["blog", "poetry", "personal"] as const;
+type Section = (typeof SECTIONS)[number];
+
+// Quarter strip spans the full published-post date range, like the
+// reference spans its whole timeline for every topic.
+const quarterOf = (d: Date) => d.getUTCFullYear() * 4 + Math.floor(d.getUTCMonth() / 3);
+const quarters: { key: number; label: string; yearStart: boolean }[] = [];
+if (posts.length) {
+  const first = quarterOf(posts[0].data.date);
+  const last = quarterOf(posts[posts.length - 1].data.date);
+  for (let q = first; q <= last; q++) {
+    quarters.push({
+      key: q,
+      label: `${Math.floor(q / 4)} Q${(q % 4) + 1}`,
+      yearStart: q % 4 === 0 && q !== first,
+    });
+  }
+}
+
+type Topic = {
+  tag: string;
+  n: number;
+  range: string;
+  // per quarter: counts stacked by section
+  strip: { label: string; yearStart: boolean; total: number; segs: { section: Section; count: number }[] }[];
+};
+
+const fmtMonth = (d: Date) =>
+  d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
+const byTag = new Map<string, typeof posts>();
+for (const p of posts)
+  for (const t of p.data.tags) byTag.set(t, [...(byTag.get(t) ?? []), p]);
+
+const topics: Topic[] = [...byTag.entries()]
+  .map(([tag, tagged]) => {
+    const strip = quarters.map((q) => {
+      const inQ = tagged.filter((p) => quarterOf(p.data.date) === q.key);
+      return {
+        label: q.label,
+        yearStart: q.yearStart,
+        total: inQ.length,
+        segs: SECTIONS.map((section) => ({
+          section,
+          count: inQ.filter((p) => p.data.section === section).length,
+        })).filter((s) => s.count > 0),
+      };
+    });
+    const from = fmtMonth(tagged[0].data.date);
+    const to = fmtMonth(tagged[tagged.length - 1].data.date);
+    return { tag, n: tagged.length, range: from === to ? from : `${from} – ${to}`, strip };
+  })
+  .sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
+
+// Bar scale: tallest quarter across all topics fills the 22px strip.
+const maxQuarter = Math.max(1, ...topics.flatMap((t) => t.strip.map((q) => q.total)));
+const segHeight = (count: number) => `${((count / maxQuarter) * 100).toFixed(1)}%`;
 ---
+
 <Base title="Topics" description="Every topic on Ahmed Zisan's blog, with post counts.">
-  <div class="mx-auto max-w-3xl pt-36 pb-24">
-    <p class="font-mono text-accent mb-3 text-sm" data-reveal>/topics</p>
-    <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Topics</h1>
-    <p class="text-muted mt-4 max-w-xl" data-reveal>Every tag used on the blog. Tags appear here automatically when a post uses them. Each page lists its posts newest first.</p>
-    {topics.length === 0 ? (
-      <p class="text-muted border-line mt-14 rounded-lg border border-dashed p-6 text-sm" data-reveal>No topics yet — topics appear here automatically when a published post is given a topic.</p>
-    ) : (
-    <ol class="mt-14 grid gap-x-10 sm:grid-cols-2">
-      {topics.map(([tag, n], i) => (
-        <li class="border-line border-b" data-reveal style={`--reveal-delay: ${Math.min(i,5)*60}ms`}>
-          <a href={`/blog/topics/${encodeURIComponent(tag)}/`} class="group flex items-baseline justify-between py-3">
-            <span class="font-mono text-faint text-xs">{i+1}.</span>
-            <span class="group-hover:text-accent flex-1 px-3 font-medium transition-colors">{tag}</span>
-            <span class="font-mono text-muted text-sm tabular-nums">{n}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-    )}
+  <div class="topics-page">
+    <div class="wrap">
+      <section class="intro">
+        <h1>Topics</h1>
+        <p class="lead">
+          Every topic used on a published post. Each page lists its posts newest
+          first. Bars show posts per quarter, stacked by section —
+          <span class="key" data-section="blog">blog</span>,
+          <span class="key" data-section="poetry">poetry</span>,
+          <span class="key" data-section="personal">personal</span>.
+        </p>
+      </section>
+
+      <section>
+        <ol class="topics">
+          {topics.length === 0 ? (
+            <li class="empty">
+              <span class="tag">no topics yet</span>
+              <span class="n num">0</span>
+              <span class="range kicker">
+                Topics appear here automatically when a published post is given one.
+              </span>
+              <span class="viz" aria-hidden="true">
+                <figure class="strip">
+                  <div class="bars">
+                    {quarters.map((q) => (
+                      <span class="q" title={`${q.label}: 0`} data-year-start={q.yearStart || undefined} />
+                    ))}
+                  </div>
+                </figure>
+              </span>
+            </li>
+          ) : (
+            topics.map((t) => (
+              <li>
+                <a href={`/blog/topics/${encodeURIComponent(t.tag)}/`}>
+                  <span class="tag">{t.tag}</span>
+                  <span class="n num">{t.n}</span>
+                  <span class="range kicker">{t.range}</span>
+                  <span class="viz" role="img" aria-label={`${t.tag}: ${t.n} posts, ${t.range}`}>
+                    <figure class="strip">
+                      <div class="bars">
+                        {t.strip.map((q) => (
+                          <span class="q" title={`${q.label}: ${q.total}`} data-year-start={q.yearStart || undefined}>
+                            {q.segs.map((s) => (
+                              <i data-section={s.section} style={`height:${segHeight(s.count)}`} />
+                            ))}
+                          </span>
+                        ))}
+                      </div>
+                    </figure>
+                  </span>
+                </a>
+              </li>
+            ))
+          )}
+        </ol>
+      </section>
+    </div>
   </div>
 </Base>
+
+<style>
+  /* Reference design tokens (ai-timeline topics): paper, ink, rule and the
+     four track colours; blog/poetry/personal take auth/security/usage.
+     Light theme matches the reference; dark is a faithful inversion. */
+  .topics-page {
+    --paper: #e4e8e2;
+    --ink: #1d2b2e;
+    --ink-soft: #4d5d5f;
+    --rule: #a9b5b0;
+    --track-blog: #1f5d94;
+    --track-poetry: #b04a86;
+    --track-personal: #336b2e;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --measure: 68ch;
+    background: var(--paper);
+    color: var(--ink);
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    font-family: "Archivo Variable", "Inter Variable", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  :global(html[data-theme="dark"]) .topics-page {
+    --paper: #161d1e;
+    --ink: #e2e8e2;
+    --ink-soft: #a7b5b0;
+    --rule: #3d4a47;
+    --track-blog: #5b9bd5;
+    --track-poetry: #d67fb0;
+    --track-personal: #7fb873;
+  }
+  .wrap {
+    padding-inline: var(--gutter);
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+  .intro {
+    gap: 1rem;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
+    display: grid;
+  }
+  h1 {
+    letter-spacing: -0.015em;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+  }
+  .lead {
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  .key::before {
+    content: "";
+    display: inline-block;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.35em;
+  }
+  .key[data-section="blog"]::before { background: var(--track-blog); }
+  .key[data-section="poetry"]::before { background: var(--track-poetry); }
+  .key[data-section="personal"]::before { background: var(--track-personal); }
+
+  .topics {
+    border-top: 2px solid var(--ink);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    column-gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+  }
+  .topics li a,
+  .topics li.empty {
+    border-bottom: 1px solid var(--rule);
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "tag n" "range range" "viz viz";
+    gap: 0.15rem 1rem;
+    padding: 0.7rem 0 0.8rem;
+    text-decoration: none;
+    color: inherit;
+    display: grid;
+  }
+  .topics li a:hover .tag { text-decoration: underline; }
+  .tag {
+    font-family: var(--mono);
+    grid-area: tag;
+    font-weight: 600;
+  }
+  .n {
+    font-family: var(--mono);
+    grid-area: n;
+    font-weight: 600;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .range { grid-area: range; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+  .viz {
+    grid-area: viz;
+    margin-top: 0.3rem;
+  }
+
+  .strip { margin: 0; }
+  .bars {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2px;
+    display: grid;
+    height: 22px;
+    border-bottom: 1px solid var(--ink);
+    align-items: end;
+  }
+  .q {
+    flex-direction: column-reverse;
+    height: 100%;
+    display: flex;
+  }
+  .q[data-year-start] { box-shadow: -1px 0 0 0 var(--rule); }
+  .q i { display: block; }
+  .q i[data-section="blog"] { background: var(--track-blog); }
+  .q i[data-section="poetry"] { background: var(--track-poetry); }
+  .q i[data-section="personal"] { background: var(--track-personal); }
+</style>

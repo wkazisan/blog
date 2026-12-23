@@ -1,42 +1,30 @@
+// Site settings live in settings.json — editable from the CMS Site Settings
+// section (commits to the repo, site rebuilds). Everything here is derived
+// from that file at build time; do not hardcode values in components.
+import settings from "./settings.json";
+
+export { settings };
+
 export const site = {
-  name: "Ahmed Zisan",
-  handle: "wkazisan",
-  role: "Diploma Electrical Engineer",
-  tagline: "Works with industrial automation, one circuit at a time",
-  description:
-    "Ahmed Zisan is a diploma electrical engineer from Bangladesh learning industrial automation — Siemens PLC, VFD, HMI and control panels. Builder of WattWise, now studying BSc in EEE. This blog is his notebook.",
+  name: settings.hero.name || settings.siteName,
+  siteTitle: settings.siteTitle,
+  handle: settings.handle,
+  role: settings.role,
+  tagline: settings.hero.headline,
+  description: settings.description,
   url: "https://wkazisan.pro.bd/blog",
-  email: "wkazisan@gmail.com",
-  location: "Mymensingh, Bangladesh",
-  portfolio: "https://wkazisan.pro.bd",
-  socials: [
-    { label: "GitHub", url: "https://github.com/wkazisan", icon: "github" },
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/wkazisan", icon: "linkedin" },
-    { label: "Facebook", url: "https://facebook.com/feo.y.hermoso", icon: "facebook" },
-  ],
-} as const;
+  email: settings.email,
+  location: settings.location,
+  portfolio: settings.hero.seeWorkUrl,
+  socials: settings.footer.socials,
+};
 
-export const nav = [
-  { label: "home", href: "/blog/" },
-  { label: "personal", href: "/blog/personal" },
-  { label: "photos", href: "/blog/photos" },
-  { label: "poetry", href: "/blog/poetry" },
-  { label: "topics", href: "/blog/topics" },
-  { label: "portfolio", href: "https://wkazisan.pro.bd" },
-] as const;
-
-export const spec = [
-  { key: "role", value: "diploma electrical engineer" },
-  { key: "based", value: "mymensingh, bangladesh" },
-  { key: "learning", value: "bsc eee @ uttara university" },
-  { key: "hands-on", value: "plc · vfd · hmi · motor control" },
-  { key: "building", value: "wattwise, electrical calculators for bangladesh" },
-] as const;
-
-export const heroSummary =
-  "I'm Ahmed Zisan, a diploma electrical engineer from Bangladesh learning industrial automation — Siemens PLC, VFD, HMI and control panels. I built WattWise, a free electrical calculator for Bangladesh, and I'm now studying for a BSc in EEE. This blog is my notebook: what I learn, what I build, and the mistakes in between.";
-
+export const nav = settings.nav.filter((n) => n.visible !== false);
+export const spec = settings.hero.spec;
+export const heroSummary = settings.hero.paragraph;
 export const contact = {
-  title: "Open Channel",
-  body: "My inbox is open. A question about PLC or motor control, a correction to something I wrote, a WattWise suggestion, or a job opportunity — all welcome, and I'll reply.",
-} as const;
+  title: settings.contact.heading,
+  body: settings.contact.paragraph,
+  location: settings.contact.location,
+  buttonLabel: settings.contact.buttonLabel,
+};
