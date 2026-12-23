@@ -82,7 +82,16 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
         document.documentElement.dataset.theme = theme;
       } catch (e) { document.documentElement.dataset.theme = "dark"; }
     </script>
-  <script is:inline defer src="/_vercel/insights/script.js"></script></head>
+  <meta name="google-site-verification" content="w80IURBqXsPCo26W9CixxgXBAtPeXP2Vxopp42TcZq0" />
+    <!-- Google tag (gtag.js) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TSPSZ7VZ6Z"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-TSPSZ7VZ6Z');
+    </script>
+    <script is:inline defer src="/_vercel/insights/script.js"></script></head>
   <body>
     {loader && <Loader />}
 
