@@ -33,19 +33,19 @@ async function siteStats(site, envName, since, until) {
     const c = count.data || count;
     let days = [];
     try {
-      const ts = await query(projectId, 'timeseries', since, until, { interval: 'day' });
+      const ts = await query(projectId, 'aggregate', since, until, { by: 'day' });
       const rows = Array.isArray(ts) ? ts : ts.data || ts.timeseries || [];
       days = rows.map((r) => ({
         date: r.timestamp || r.date || r.day || '',
         visitors: num(r.visitors),
-        pageViews: num(r.pageViews != null ? r.pageViews : r.views),
+        pageViews: num(r.pageviews),
       }));
     } catch (e) { days = []; }
     return {
       site,
       connected: true,
       visitors: num(c.visitors),
-      pageViews: num(c.pageViews != null ? c.pageViews : c.views),
+      pageViews: num(c.pageviews),
       days,
     };
   } catch (e) {
