@@ -5,6 +5,7 @@ date: 2026-12-20
 tags: ["wattwise", "electrical", "bangladesh"]
 section: blog
 featured: true
+cover: "https://wkazisan.pro.bd/og.png"
 ---
 
 WattWise went live as a beta on 20 December 2026 with 22 calculators, built for the sizes and types actually available in Bangladesh.

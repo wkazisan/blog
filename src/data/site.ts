@@ -18,10 +18,10 @@ export const site = {
 
 export const nav = [
   { label: "home", href: "/blog/" },
-  { label: "topics", href: "/blog/topics" },
-  { label: "poetry", href: "/blog/poetry" },
   { label: "personal", href: "/blog/personal" },
   { label: "photos", href: "/blog/photos" },
+  { label: "poetry", href: "/blog/poetry" },
+  { label: "topics", href: "/blog/topics" },
   { label: "portfolio", href: "https://wkazisan.pro.bd" },
 ] as const;
 

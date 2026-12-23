@@ -5,6 +5,7 @@ date: 2026-12-15
 tags: ["panel", "design", "electrical"]
 section: blog
 featured: true
+cover: "https://wkazisan.pro.bd/images/plc-hero-static.webp"
 ---
 
 A good control panel is boring in the best way: labelled, spaced, protected and easy to fault-find.

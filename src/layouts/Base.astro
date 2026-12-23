@@ -8,6 +8,7 @@ import Nav from "@/components/Nav.astro";
 import Footer from "@/components/Footer.astro";
 import Loader from "@/components/Loader.astro";
 import { site } from "@/data/site";
+import { PREVIEW_NOINDEX, websiteSchema } from "@/data/seo";
 
 interface Props {
   title?: string;
@@ -16,37 +17,59 @@ interface Props {
   loader?: boolean;
   /** Settle the scroll on section starts (the home page). */
   snap?: boolean;
+  image?: string;
+  ogType?: string;
+  schema?: object | object[];
+  noindex?: boolean;
+  lang?: string;
 }
 
-const { title, description = site.description, loader = false, snap = false } = Astro.props;
+const { title, description = site.description, loader = false, snap = false, image, ogType = "website", schema, noindex = false, lang = "en" } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("https://wkazisan.pro.bd/og.png");
+const ogImage = image ?? "https://wkazisan.pro.bd/og.png";
+const crumbs = Astro.url.pathname.split("/").filter(Boolean);
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: decodeURIComponent(c).replace(/-/g, " "),
+    item: new URL("/" + crumbs.slice(0, i + 1).join("/") + "/", Astro.site).href,
+  })),
+};
+const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
 ---
 
 <!doctype html>
-<html lang="en" class:list={[{ "snap-sections": snap }]}>
+<html lang={lang} class:list={[{ "snap-sections": snap }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    {PREVIEW_NOINDEX || noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow" />}
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/blog/favicon.svg" />
     <link rel="sitemap" href="/blog/sitemap-index.xml" />
     <meta name="theme-color" content="#12141b" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={lang === "bn" ? "bn_BD" : "en_US"} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="2400" />
-    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Ahmed Zisan — Blog RSS" href="https://wkazisan.pro.bd/blog/rss.xml" />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <meta name="twitter:image" content={ogImage} />
     <script is:inline>
       // Mark JS availability before first paint so reveal styles apply cleanly.

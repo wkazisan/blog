@@ -1,0 +1,285 @@
+"use strict";
+const REPO = "wkazisan/blog", BRANCH = "main";
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem("wkazisan-cms-token") || "";
+let posts = [], photos = [], editing = null; // {path, sha}
+
+const msg = (t, err) => { const m = $("msg"); m.textContent = t; m.classList.toggle("err", !!err); };
+async function api(path, opts = {}) {
+  const r = await fetch("https://api.github.com" + path, {
+    ...opts,
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json", ...(opts.headers || {}) },
+  });
+  if (!r.ok) {
+    let d = ""; try { d = (await r.json()).message || ""; } catch {}
+    throw new Error(`GitHub ${r.status}: ${d || r.statusText}` + (r.status === 401 ? " — token wrong or expired, login again." : r.status === 403 ? " — token needs Contents: Read and write on wkazisan/blog." : ""));
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64encode = (str) => btoa(unescape(encodeURIComponent(str)));
+const b64decode = (b64) => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+const slugify = (s) => s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "post-" + Date.now();
+
+function parseFrontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return { data: {}, body: text };
+  const data = {};
+  for (const line of m[1].split("\n")) {
+    const i = line.indexOf(":"); if (i < 0) continue;
+    const k = line.slice(0, i).trim(); let v = line.slice(i + 1).trim();
+    if (v.startsWith("[") && v.endsWith("]")) v = v.slice(1, -1).split(",").map((x) => x.trim().replace(/^"|"$/g, "")).filter(Boolean);
+    else if (v === "true" || v === "false") v = v === "true";
+    else v = v.replace(/^"|"$/g, "");
+    data[k] = v;
+  }
+  return { data, body: m[2] };
+}
+
+// ---- markdown <-> html (small, for this blog's posts) ----
+function mdToHtml(md) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const inline = (s) => esc(s)
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const out = []; let list = null;
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { if (list) { out.push(`</${list}>`); list = null; } continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)/), li = line.match(/^[-*]\s+(.*)/), ol = line.match(/^\d+[.)]\s+(.*)/);
+    if (h) { if (list) { out.push(`</${list}>`); list = null; } out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`); }
+    else if (li || ol) { const k = li ? "ul" : "ol"; if (list !== k) { if (list) out.push(`</${list}>`); out.push(`<${k}>`); list = k; } out.push(`<li>${inline((li || ol)[1])}</li>`); }
+    else if (line.startsWith("> ")) { if (list) { out.push(`</${list}>`); list = null; } out.push(`<blockquote>${inline(line.slice(2))}</blockquote>`); }
+    else { if (list) { out.push(`</${list}>`); list = null; } out.push(`<p>${inline(line)}</p>`); }
+  }
+  if (list) out.push(`</${list}>`);
+  return out.join("\n");
+}
+function htmlToMd(node) {
+  const walk = (n) => {
+    if (n.nodeType === 3) return n.textContent;
+    if (n.nodeType !== 1) return "";
+    const inner = [...n.childNodes].map(walk).join("");
+    switch (n.tagName) {
+      case "BR": return "\n";
+      case "STRONG": case "B": return `**${inner}**`;
+      case "EM": case "I": return `*${inner}*`;
+      case "CODE": return "`" + inner + "`";
+      case "A": return `[${inner}](${n.getAttribute("href") || ""})`;
+      case "IMG": return `\n\n![${n.getAttribute("alt") || ""}](${n.getAttribute("src") || ""})\n\n`;
+      case "H1": case "H2": return `\n\n## ${inner.trim()}\n\n`;
+      case "H3": case "H4": return `\n\n### ${inner.trim()}\n\n`;
+      case "BLOCKQUOTE": return "\n\n> " + inner.trim().replace(/\n/g, "\n> ") + "\n\n";
+      case "LI": return `- ${inner.trim()}\n`;
+      case "UL": case "OL": return "\n" + inner + "\n";
+      case "P": case "DIV": return `\n\n${inner.trim()}\n\n`;
+      default: return inner;
+    }
+  };
+  return walk(node).replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+// ---- load ----
+async function loadAll() {
+  msg("Loading from GitHub…");
+  const tree = await api(`/repos/${REPO}/git/trees/${BRANCH}?recursive=1`);
+  const files = tree.tree.filter((f) => f.type === "blob");
+  const read = async (f) => {
+    const c = await api(`/repos/${REPO}/contents/${f.path}?ref=${BRANCH}`);
+    return { path: f.path, sha: c.sha, ...parseFrontmatter(b64decode(c.content)) };
+  };
+  posts = await Promise.all(files.filter((f) => f.path.startsWith("src/content/blog/") && f.path.endsWith(".md")).map(read));
+  photos = await Promise.all(files.filter((f) => f.path.startsWith("src/content/gallery/") && f.path.endsWith(".md")).map(read));
+  posts.sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)));
+  render();
+  msg(`Loaded ${posts.length} posts, ${photos.length} photos.`);
+}
+function render() {
+  const pub = posts.filter((p) => !p.data.draft);
+  const topics = new Set(pub.flatMap((p) => p.data.tags || []));
+  const stats = [
+    [pub.length, "published posts"], [posts.length - pub.length, "drafts"],
+    [pub.filter((p) => p.data.section === "poetry").length, "poems published"],
+    [photos.length, "photos"], [topics.size, "topics"],
+  ];
+  $("stats").innerHTML = stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const allTags = [...new Set(posts.flatMap((p) => p.data.tags || []))].sort();
+  $("tagList").innerHTML = allTags.map((t) => `<option value="${t}">`).join("");
+  $("tagChips").innerHTML = allTags.map((t) => `<button type="button" data-tag="${t}">#${t}</button>`).join("");
+  document.querySelectorAll("#tagChips button").forEach((b) => b.onclick = () => {
+    const cur = $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean);
+    if (!cur.includes(b.dataset.tag)) cur.push(b.dataset.tag);
+    $("fTags").value = cur.join(", ");
+  });
+  renderList(); renderPhotos();
+}
+function renderList() {
+  const q = $("search").value.toLowerCase(), sec = $("filterSection").value, st = $("filterState").value;
+  const rows = posts.filter((p) =>
+    (!sec || (p.data.section || "blog") === sec) &&
+    (!st || (st === "draft") === !!p.data.draft) &&
+    (!q || (p.data.title || "").toLowerCase().includes(q) || (p.data.tags || []).join(" ").toLowerCase().includes(q)));
+  $("postList").innerHTML = rows.map((p, i) => `<li>
+    <div><strong>${p.data.title || p.path}</strong>
+    <small>${p.data.date || ""} · ${p.data.section || "blog"} · ${(p.data.tags || []).map((t) => "#" + t).join(" ")}</small></div>
+    <span class="badge ${p.data.draft ? "draft" : ""}">${p.data.draft ? "draft" : "published"}</span>
+    <button data-edit="${posts.indexOf(p)}">Edit</button>
+    <button data-del="${posts.indexOf(p)}" class="ghost">Delete</button></li>`).join("") || "<li>No posts match.</li>";
+  document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => editPost(posts[+b.dataset.edit]));
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => deletePost(posts[+b.dataset.del]));
+}
+function renderPhotos() {
+  $("photoList").innerHTML = photos.map((p) => `<li><div><strong>${p.data.title || p.path}</strong><small>${p.data.location || ""} · ${p.data.date || ""}</small></div></li>`).join("");
+}
+
+// ---- editor ----
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".tabpane").forEach((p) => p.hidden = p.id !== "tab-" + name);
+}
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => showTab(t.dataset.tab));
+$("search").oninput = renderList; $("filterSection").onchange = renderList; $("filterState").onchange = renderList;
+$("refresh").onclick = () => loadAll().catch((e) => msg(e.message, true));
+$("fSection").onchange = () => { if ($("fSection").value === "poetry" && !editing) $("fDraft").checked = true; };
+$("fTitle").oninput = () => { if (!editing) $("fSlug").value = slugify($("fTitle").value); };
+$("fCover").oninput = () => { const v = $("fCover").value; $("coverPreview").hidden = !v; $("coverPreview").src = v; };
+
+document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = () => { document.execCommand(b.dataset.cmd); $("editor").focus(); });
+document.querySelectorAll("[data-block]").forEach((b) => b.onclick = () => { document.execCommand("formatBlock", false, b.dataset.block); $("editor").focus(); });
+$("codeBtn").onclick = () => { const s = getSelection().toString(); if (s) document.execCommand("insertHTML", false, `<code>${s.replace(/</g, "&lt;")}</code>`); };
+$("linkBtn").onclick = () => { const u = prompt("Link URL:"); if (u) document.execCommand("createLink", false, u); };
+$("imgBtn").onclick = () => $("inlineImg").click();
+$("inlineImg").onchange = async () => {
+  const f = $("inlineImg").files[0]; if (!f) return;
+  try { msg("Uploading image…"); const url = await uploadImage(f); document.execCommand("insertHTML", false, `<img src="${url}" alt="">`); msg("Image uploaded and inserted."); }
+  catch (e) { msg(e.message, true); }
+};
+
+function editPost(p) {
+  editing = { path: p.path, sha: p.sha };
+  $("editorTitle").textContent = "Edit post";
+  $("fTitle").value = p.data.title || "";
+  $("fSlug").value = p.path.split("/").pop().replace(/\.md$/, "");
+  $("fSlug").disabled = true;
+  $("fSection").value = p.data.section || "blog";
+  $("fLang").value = p.data.lang || "en";
+  $("fDate").value = String(p.data.date || "").slice(0, 10);
+  $("fDesc").value = p.data.description || "";
+  $("fTags").value = (p.data.tags || []).join(", ");
+  $("fCover").value = p.data.cover || ""; $("fCover").dispatchEvent(new Event("input"));
+  $("fDraft").checked = !!p.data.draft;
+  $("fFeatured").checked = !!p.data.featured;
+  $("fSeoTitle").value = p.data.seoTitle || "";
+  $("fSeoDesc").value = p.data.seoDescription || "";
+  $("editor").innerHTML = mdToHtml(p.body || "");
+  $("saveBtn").textContent = $("fDraft").checked ? "Save draft" : "Publish update";
+  showTab("editor"); window.scrollTo(0, 0);
+}
+function clearEditor() {
+  editing = null; $("tab-editor").reset(); $("editor").innerHTML = "";
+  $("fSlug").disabled = false; $("editorTitle").textContent = "New post";
+  $("fDate").value = new Date().toISOString().slice(0, 10);
+  $("coverPreview").hidden = true; $("saveBtn").textContent = "Publish";
+}
+$("newBtn").onclick = clearEditor;
+$("previewBtn").onclick = () => {
+  $("previewBody").innerHTML = `<h1>${$("fTitle").value.replace(/</g, "&lt;")}</h1>` + $("editor").innerHTML;
+  $("previewDlg").showModal();
+};
+$("previewClose").onclick = () => $("previewDlg").close();
+
+async function uploadImage(file) {
+  const name = Date.now() + "-" + slugify(file.name.replace(/\.[^.]+$/, "")) + "." + (file.name.split(".").pop() || "jpg").toLowerCase();
+  const path = "public/images/uploads/" + name;
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let bin = ""; buf.forEach((b) => bin += String.fromCharCode(b));
+  await api(`/repos/${REPO}/contents/${path}`, {
+    method: "PUT",
+    body: JSON.stringify({ message: `Upload image ${name} via blog admin`, content: btoa(bin), branch: BRANCH }),
+  });
+  return "https://wkazisan.pro.bd/blog/images/uploads/" + name;
+}
+
+$("tab-editor").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $("saveBtn"); btn.disabled = true;
+  try {
+    let cover = $("fCover").value.trim();
+    if ($("fCoverFile").files[0]) { msg("Uploading cover…"); cover = await uploadImage($("fCoverFile").files[0]); }
+    const q = (s) => JSON.stringify(String(s ?? ""));
+    const tags = $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean);
+    const fm = [
+      "---",
+      `title: ${q($("fTitle").value.trim())}`,
+      `description: ${q($("fDesc").value.trim())}`,
+      `date: ${$("fDate").value || new Date().toISOString().slice(0, 10)}`,
+      `tags: [${tags.map(q).join(", ")}]`,
+      `section: ${$("fSection").value}`,
+      `lang: ${$("fLang").value}`,
+      `featured: ${$("fFeatured").checked}`,
+      `draft: ${$("fDraft").checked}`,
+    ];
+    if (cover) fm.push(`cover: ${q(cover)}`);
+    if ($("fSeoTitle").value.trim()) fm.push(`seoTitle: ${q($("fSeoTitle").value.trim())}`);
+    if ($("fSeoDesc").value.trim()) fm.push(`seoDescription: ${q($("fSeoDesc").value.trim())}`);
+    fm.push("---", "");
+    const content = fm.join("\n") + htmlToMd($("editor"));
+    const slug = editing ? editing.path.split("/").pop().replace(/\.md$/, "") : slugify($("fSlug").value || $("fTitle").value);
+    const path = editing ? editing.path : `src/content/blog/${slug}.md`;
+    const body = { message: `${editing ? "Update" : "Add"} post ${slug} via blog admin`, content: b64encode(content), branch: BRANCH };
+    if (editing) body.sha = editing.sha;
+    else if (posts.some((p) => p.path === path)) throw new Error("A post with this slug already exists — change the slug.");
+    msg("Committing to GitHub…");
+    await api(`/repos/${REPO}/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
+    msg($("fDraft").checked ? "Draft saved in GitHub. It is hidden from the site." : "Published! Committed to GitHub — site rebuilds in about a minute.");
+    clearEditor(); await loadAll(); showTab("posts");
+  } catch (err) { msg(err.message, true); }
+  btn.disabled = false;
+};
+
+async function deletePost(p) {
+  if (!confirm(`Delete "${p.data.title}" permanently from GitHub?`)) return;
+  try {
+    await api(`/repos/${REPO}/contents/${p.path}`, {
+      method: "DELETE",
+      body: JSON.stringify({ message: `Delete post via blog admin`, sha: p.sha, branch: BRANCH }),
+    });
+    msg("Deleted."); await loadAll();
+  } catch (e) { msg(e.message, true); }
+}
+
+$("photoBtn").onclick = async () => {
+  const f = $("pFile").files[0], title = $("pTitle").value.trim();
+  if (!f || !title) return msg("Photo title and file both needed.", true);
+  try {
+    msg("Uploading photo…");
+    const url = await uploadImage(f);
+    const slug = slugify(title);
+    const md = `---\ntitle: ${JSON.stringify(title)}\nlocation: ${JSON.stringify($("pLocation").value.trim())}\ndate: ${new Date().toISOString().slice(0, 10)}\ncover: ${JSON.stringify(url)}\ndescription: ${JSON.stringify(title)}\n---\n`;
+    await api(`/repos/${REPO}/contents/src/content/gallery/${slug}.md`, {
+      method: "PUT",
+      body: JSON.stringify({ message: `Add photo ${slug} via blog admin`, content: b64encode(md), branch: BRANCH }),
+    });
+    msg("Photo uploaded to gallery. Site rebuilds in about a minute.");
+    await loadAll();
+  } catch (e) { msg(e.message, true); }
+};
+
+// ---- auth ----
+async function login(t) {
+  token = t.trim();
+  const me = await api("/user");
+  localStorage.setItem("wkazisan-cms-token", token);
+  $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+  clearEditor();
+  await loadAll();
+  msg(`Logged in as ${me.login}. ` + $("msg").textContent);
+}
+$("loginBtn").onclick = async () => {
+  try { await login($("token").value); }
+  catch (e) { $("loginMsg").textContent = e.message; $("loginMsg").classList.add("err"); }
+};
+$("logout").onclick = () => { localStorage.removeItem("wkazisan-cms-token"); location.reload(); };
+if (token) login(token).catch((e) => { $("loginMsg").textContent = e.message; $("loginMsg").classList.add("err"); });

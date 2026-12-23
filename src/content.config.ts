@@ -10,6 +10,11 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     section: z.enum(["blog", "poetry", "personal"]).default("blog"),
     featured: z.boolean().default(false),
+    cover: z.string().optional(),
+    updated: z.coerce.date().optional(),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+    lang: z.enum(["en", "bn"]).default("en"),
     draft: z.boolean().default(false),
   }),
 });

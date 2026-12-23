@@ -1,0 +1,16 @@
+# Ahmed Zisan — Blog
+
+> Notebook of Waiz Kuruni Ahmed Zisan (Ahmed Zisan, Engineer Zisan, ইঞ্জিনিয়ার জিসান), diploma electrical engineer from Bangladesh learning industrial automation (PLC, VFD, HMI, motor control), builder of WattWise, BSc EEE student at Uttara University.
+
+## Main sites
+- Portfolio: https://wkazisan.pro.bd
+- Blog: https://wkazisan.pro.bd/blog/
+- WattWise electrical calculators: https://wattwise.asf.sale
+
+## Sections
+- Blog posts: https://wkazisan.pro.bd/blog/blog/
+- Personal: https://wkazisan.pro.bd/blog/personal/
+- Poetry: https://wkazisan.pro.bd/blog/poetry/
+- Topics: https://wkazisan.pro.bd/blog/topics/
+- Photos: https://wkazisan.pro.bd/blog/photos/
+- RSS: https://wkazisan.pro.bd/blog/rss.xml

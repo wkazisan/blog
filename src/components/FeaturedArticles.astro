@@ -17,9 +17,13 @@ const hue = (s: string) => [...s].reduce((a,c) => a + c.charCodeAt(0), 0) % 360;
       {featured.map((p, i) => (
         <li class="slide flex flex-col" aria-roledescription="slide" aria-label={`${i+1} of ${total}: ${p.data.title}`}>
           <a href={`/blog/blog/${p.id}/`} class="border-line group block overflow-hidden rounded-lg border">
-            <div class="flex aspect-[16/10] items-end p-5 lg:aspect-[16/9]" style={`background:linear-gradient(135deg,hsl(${hue(p.id)} 35% 16%),#1a1d26 70%)`}>
-              <p class="font-display text-heading text-xl font-semibold leading-snug group-hover:text-accent transition-colors">{p.data.title}</p>
-            </div>
+            {p.data.cover ? (
+              <img src={p.data.cover} alt={p.data.title} width="1200" height="675" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:aspect-[16/9]" />
+            ) : (
+              <div class="flex aspect-[16/10] items-end p-5 lg:aspect-[16/9]" style={`background:linear-gradient(135deg,hsl(${hue(p.id)} 35% 16%),#1a1d26 70%)`}>
+                <p class="font-display text-heading text-xl font-semibold leading-snug group-hover:text-accent transition-colors">{p.data.title}</p>
+              </div>
+            )}
           </a>
           <p class="font-mono text-accent mt-5 text-[0.7rem] lg:mt-3">{p.data.section} · {p.data.tags[0] ?? "notes"}</p>
           <h3 class="mt-1 text-xl font-semibold"><a href={`/blog/blog/${p.id}/`} class="hover:text-accent transition-colors">{p.data.title}</a></h3>

@@ -5,6 +5,7 @@ date: 2026-11-09
 tags: ["plc", "automation", "siemens"]
 section: blog
 featured: true
+cover: "https://wkazisan.pro.bd/images/plc-hero-static.webp"
 ---
 
 I trained in industrial automation at Ulterior Engineering Ltd and I am still self-learning. My main platform is the Siemens S7-1200 with TIA Portal.

@@ -3,8 +3,10 @@ title: "অপ্রয়োজনীয় প্রিয়জন"
 description: "একটি কবিতা — ২১ ডিসেম্বর ২০২৬-এ সাহিত্য ডেস্কে পাঠানো।"
 date: 2026-12-21
 tags: ["কবিতা", "submission"]
+lang: bn
 section: poetry
 featured: false
+draft: true
 ---
 
 ‘অপ্রয়োজনীয় প্রিয়জন’ আমার একটি কবিতা। ২১ ডিসেম্বর ২০২৬-এ এটি searchtoday.news-এর সাহিত্য ডেস্কে পাঠিয়েছি।

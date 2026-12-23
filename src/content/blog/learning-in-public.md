@@ -5,6 +5,7 @@ date: 2026-12-23
 tags: ["personal", "blog"]
 section: personal
 featured: true
+cover: "https://github.com/wkazisan.png?size=1200"
 ---
 
 This blog is my notebook. Industrial automation, electrical calculations, Solar PV classes, poetry, and the road from diploma to BSc — written down while it is still fresh.

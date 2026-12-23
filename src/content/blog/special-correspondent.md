@@ -3,6 +3,7 @@ title: "বিশেষ প্রতিনিধি হিসেবে লেখ
 description: "searchtoday.news-এর বিশেষ প্রতিনিধি হিসেবে আমার প্রতিবেদন লেখার অভিজ্ঞতা।"
 date: 2026-12-16
 tags: ["writing", "news", "personal"]
+lang: bn
 section: personal
 featured: false
 ---

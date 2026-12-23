@@ -3,18 +3,15 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-// https://astro.build/config
+// PREVIEW: base /blog + noindex (src/data/seo.ts PREVIEW_NOINDEX).
+// At final launch flip PREVIEW_NOINDEX, base and site together.
 export default defineConfig({
   site: "https://wkazisan.pro.bd",
   base: "/blog",
   output: "static",
-  integrations: [sitemap()],
-  vite: {
-    plugins: [tailwindcss()],
-  },
-  markdown: {
-    shikiConfig: {
-      theme: "night-owl",
-    },
-  },
+  compressHTML: true,
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  integrations: [sitemap({ filter: (page) => !/\/(admin|numbers)(\/|$)/.test(page) })],
+  vite: { plugins: [tailwindcss()] },
+  markdown: { shikiConfig: { theme: "night-owl" } },
 });

@@ -12,7 +12,7 @@ import { site, spec, heroSummary } from "@/data/site";
   text, and the portrait.
 */}
 <section
-  class="relative flex min-h-svh flex-col justify-center pt-28 pb-16 sm:pt-24 md:py-0"
+  class="relative flex min-h-svh flex-col justify-center pt-32 pb-16 sm:pt-28"
   data-hero
 >
   {/* Flocking simulation — full-bleed behind the hero copy */}
@@ -31,13 +31,13 @@ import { site, spec, heroSummary } from "@/data/site";
           aria-hidden="true"
         >
         </div>
-        <img src="https://github.com/wkazisan.png?size=720" alt={site.name} width="720" height="720" loading="eager" class="relative aspect-square w-full rounded-full object-cover" />
+        <img src="https://github.com/wkazisan.png?size=720" alt={site.name} width="720" height="720" loading="eager" fetchpriority="high" decoding="async" class="relative aspect-square w-full rounded-full object-cover" />
       </div>
     </div>
 
     <div class="max-w-3xl min-w-0">
       <h1
-        class="text-3xl font-semibold sm:text-5xl md:text-6xl"
+        class="pt-2 text-3xl leading-[1.15] font-semibold sm:text-5xl md:text-6xl"
         data-reveal
         data-obstacle
         style="--reveal-delay: 100ms"
@@ -45,7 +45,7 @@ import { site, spec, heroSummary } from "@/data/site";
         {site.name}
       </h1>
       <h2
-        class="text-muted mt-2 max-w-2xl text-2xl font-semibold sm:text-4xl"
+        class="text-muted mt-3 max-w-2xl text-xl leading-snug font-semibold sm:text-3xl"
         data-reveal
         data-obstacle
         style="--reveal-delay: 200ms"

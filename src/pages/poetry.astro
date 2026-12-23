@@ -7,5 +7,5 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft && data.sec
 ---
 <Base title="Poetry" description="Poetry by Ahmed Zisan (আহাম্মেদ জিসান).">
   <StatsHeader title="Poems, and when" subtitle="কবিতা — written as আহাম্মেদ জিসান, submitted and published as it happens." posts={posts} unit="poems" />
-  <div class="mx-auto max-w-3xl pb-24"><PostRows posts={posts} /></div>
+  <div class="mx-auto max-w-3xl pb-24">{posts.length ? <PostRows posts={posts} /> : <p class="text-muted border-line rounded-lg border border-dashed p-6 text-sm">No poems published here yet. Poems are published only when I decide — drafts stay private until then.</p>}</div>
 </Base>
