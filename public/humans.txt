@@ -1,0 +1,16 @@
+/* TEAM */
+Developer: Waiz Kuruni Ahmed Zisan
+Role: Automation Engineer
+Contact: wkazisan@gmail.com
+GitHub: https://github.com/wkazisan
+Location: Bangladesh
+
+/* SITES */
+Portfolio: https://wkazisan.pro.bd
+Blog: https://wkazisan.ami.bd
+WattWise: https://wattwise.asf.sale
+
+/* SITE */
+Last update: 2026/12/24
+Language: English, Bangla
+Standards: HTML5, CSS3, JavaScript
