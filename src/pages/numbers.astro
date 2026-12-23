@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import { ANALYTICS_CONNECTED, NUMBERS_ENDPOINT } from "@/data/numbers";
 const rows = [
   { site: "wkazisan.pro.bd", label: "main website" },
   { site: "wkazisan.pro.bd/blog", label: "this blog" },
@@ -26,8 +27,8 @@ const rows = [
           {rows.map((r) => (
             <tr class="border-line border-b">
               <td class="py-4 pr-4"><span class="text-heading font-medium">{r.site}</span> <span class="font-mono text-faint text-xs">· {r.label}</span></td>
-              <td class="font-mono text-faint py-4 pr-4">—</td>
-              <td class="font-mono text-faint py-4 pr-4">—</td>
+              <td class="font-mono text-faint py-4 pr-4" data-visitors={r.site}>—</td>
+              <td class="font-mono text-faint py-4 pr-4" data-views={r.site}>—</td>
               <td class="font-mono text-faint py-4">not connected</td>
             </tr>
           ))}
@@ -35,4 +36,16 @@ const rows = [
       </table>
     </div>
   </div>
+{ANALYTICS_CONNECTED && NUMBERS_ENDPOINT && (
+    <script define:vars={{ endpoint: NUMBERS_ENDPOINT }}>
+      fetch(endpoint).then((r) => r.json()).then((d) => {
+        for (const s of d.sites ?? []) {
+          const v = document.querySelector(`[data-visitors="${s.site}"]`);
+          const pv = document.querySelector(`[data-views="${s.site}"]`);
+          if (v && s.visitors != null) v.textContent = s.visitors.toLocaleString();
+          if (pv && s.pageViews != null) pv.textContent = s.pageViews.toLocaleString();
+        }
+      }).catch(() => {});
+    </script>
+  )}
 </Base>
