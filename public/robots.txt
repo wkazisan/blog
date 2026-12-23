@@ -1,4 +1,41 @@
 User-agent: *
 Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: GPTBot
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
+
+User-agent: CCBot
+Allow: /
+Disallow: /desk-3eef6cad7570/
+Disallow: /numbers
 
 Sitemap: https://wkazisan.ami.bd/sitemap-index.xml
