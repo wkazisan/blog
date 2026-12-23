@@ -1,51 +1,389 @@
 ---
+/**
+ * Numbers — design copied from https://0-draft.github.io/ai-timeline/numbers/
+ * (small-multiples line charts on paper: intro, grid of chart figures with
+ * 2px ink top rule, source line, caveat, "Figures and sources" details table).
+ * Data is Zisan's: site visitors/page views (analytics not connected yet —
+ * honest empty state, adapter in src/data/numbers.ts) plus real blog counts
+ * computed at build time from the content collections. Nothing invented.
+ */
 import Base from "@/layouts/Base.astro";
+import { getCollection } from "astro:content";
 import { ANALYTICS_CONNECTED, NUMBERS_ENDPOINT } from "@/data/numbers";
-const rows = [
-  { site: "wkazisan.pro.bd", label: "main website" },
-  { site: "wkazisan.pro.bd/blog", label: "this blog" },
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+const photos = (await getCollection("photos")).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+
+type Point = { date: Date; value: number; label: string; href?: string };
+type Series = {
+  id: string;
+  title: string;
+  src: string;
+  caveat: string;
+  points: Point[];
+  emptyNote?: string;
+  tableRows: { when: string; value: string; source: string; href?: string }[];
+};
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+// Cumulative count over time from dated items.
+const cumulative = (
+  items: { date: Date; title: string; href?: string }[],
+  unit: string,
+): Point[] =>
+  items.map((it, i) => ({
+    date: it.date,
+    value: i + 1,
+    label: `${i + 1} ${unit}`,
+    href: it.href,
+  }));
+
+const postHref = (id: string) => `/blog/blog/${id}/`;
+const bySection = (s: string) => posts.filter((p) => p.data.section === s);
+const topics = [...new Set(posts.flatMap((p) => p.data.tags))];
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))].sort();
+
+const visitorSeries = (site: string, label: string): Series => ({
+  id: `visitors-${site.replace(/[^a-z0-9]+/gi, "-")}`,
+  title: `${label} visitors and page views`,
+  src: site,
+  caveat: ANALYTICS_CONNECTED
+    ? "Counted by the connected analytics source."
+    : "Analytics is not connected yet, so there are no visitor figures to plot. Counting starts when the site is uploaded to Vercel and analytics is switched on; nothing here is estimated.",
+  points: [],
+  emptyNote: "not connected yet",
+  tableRows: [
+    { when: "visitors", value: "—", source: "analytics not connected" },
+    { when: "page views", value: "—", source: "analytics not connected" },
+  ],
+});
+
+const countSeries = (
+  id: string,
+  title: string,
+  src: string,
+  caveat: string,
+  items: { date: Date; title: string; href?: string }[],
+  unit: string,
+  emptyNote: string,
+): Series => ({
+  id,
+  title,
+  src,
+  caveat,
+  points: cumulative(items, unit),
+  emptyNote,
+  tableRows: items.length
+    ? items.map((it, i) => ({
+        when: fmtDate(it.date),
+        value: `${i + 1} ${unit}`,
+        source: it.title,
+        href: it.href,
+      }))
+    : [{ when: "—", value: `0 ${unit}`, source: emptyNote }],
+});
+
+const series: Series[] = [
+  visitorSeries("wkazisan.pro.bd", "Main website"),
+  visitorSeries("wkazisan.pro.bd/blog", "Blog"),
+  countSeries(
+    "published-posts",
+    "Published posts (all sections)",
+    "This blog's content collection, counted at build time",
+    "Cumulative published posts. Drafts are left out, including unpublished poetry.",
+    posts.map((p) => ({ date: p.data.date, title: p.data.title, href: postHref(p.id) })),
+    "posts",
+    "no published posts yet",
+  ),
+  countSeries(
+    "blog-posts",
+    "Blog posts",
+    "Posts in the blog section",
+    "Cumulative. A post counts from the date written on it.",
+    bySection("blog").map((p) => ({ date: p.data.date, title: p.data.title, href: postHref(p.id) })),
+    "posts",
+    "no blog posts yet",
+  ),
+  countSeries(
+    "personal-posts",
+    "Personal posts",
+    "Posts in the personal section",
+    "Cumulative published personal posts.",
+    bySection("personal").map((p) => ({ date: p.data.date, title: p.data.title, href: postHref(p.id) })),
+    "posts",
+    "no personal posts yet",
+  ),
+  countSeries(
+    "poems-published",
+    "Poems published",
+    "Poetry section",
+    "Poetry is never published in advance; a poem counts only when it is published here.",
+    bySection("poetry").map((p) => ({ date: p.data.date, title: p.data.title, href: postHref(p.id) })),
+    "poems",
+    "no poems published yet",
+  ),
+  countSeries(
+    "photos",
+    "Photos in the gallery",
+    "Photos page collection",
+    "Cumulative photos added to the gallery.",
+    photos.map((p) => ({ date: p.data.date, title: p.data.title, href: "/blog/photos/" })),
+    "photos",
+    "no photos yet",
+  ),
+  {
+    id: "topics",
+    title: "Topics in use",
+    src: "Topics given to published posts",
+    caveat:
+      "A topic exists only once a published post is given it; the list starts empty and grows from posts, never from a preset list.",
+    points: topics.length
+      ? [{ date: posts[posts.length - 1].data.date, value: topics.length, label: `${topics.length} topics` }]
+      : [],
+    emptyNote: "no topics yet",
+    tableRows: topics.length
+      ? topics.map((t) => ({ when: "topic", value: t, source: "published posts", href: "/blog/topics/" }))
+      : [{ when: "—", value: "0 topics", source: "no topic given to a published post yet" }],
+  },
 ];
+
+// --- chart geometry, same 360x160 viewBox as the reference ---
+const W = 360, H = 160, X0 = 8, X1 = 352, Y_AXIS = 138, Y_TOP = 34;
+function chart(s: Series) {
+  const pts = s.points;
+  if (!pts.length) return { path: "", dots: [], first: null, last: null, y0: "", y1: "" };
+  const t0 = pts[0].date.valueOf();
+  const t1 = pts[pts.length - 1].date.valueOf();
+  const vmax = Math.max(...pts.map((p) => p.value), 1);
+  const x = (d: Date) => (t1 === t0 ? (X0 + X1) / 2 : X0 + ((d.valueOf() - t0) / (t1 - t0)) * (X1 - X0));
+  const y = (v: number) => Y_AXIS - (v / vmax) * (Y_AXIS - Y_TOP) * 0.92 - 4;
+  const dots = pts.map((p) => ({ cx: x(p.date), cy: y(p.value), ...p }));
+  return {
+    path: dots.length > 1 ? "M " + dots.map((d) => `${d.cx.toFixed(1)} ${d.cy.toFixed(1)}`).join(" L ") : "",
+    dots,
+    first: dots[0],
+    last: dots[dots.length - 1],
+    y0: String(pts[0].date.getUTCFullYear()),
+    y1: String(pts[pts.length - 1].date.getUTCFullYear()),
+  };
+}
 ---
-<Base title="Numbers" description="Visitor numbers for wkazisan.pro.bd and the blog.">
-  <div class="pt-36 pb-24">
-    <p class="font-mono text-accent mb-3 text-sm" data-reveal>/numbers</p>
-    <h1 class="text-4xl font-semibold leading-tight sm:text-5xl" data-reveal>Numbers</h1>
-    <p class="text-muted mt-4 max-w-xl" data-reveal>Visitor numbers for the main website and this blog, in one place.</p>
-    <div class="border-line bg-bg-raised mt-12 rounded-lg border p-8" data-reveal>
-      <p class="font-mono text-accent text-sm">// analytics not connected yet</p>
-      <p class="text-body mt-3 max-w-lg text-sm">No analytics source is connected to either site yet, so there are no visitor numbers to show. Once analytics is connected, the counts will accumulate here. Nothing on this page is estimated.</p>
-    </div>
-    <div class="mt-12 overflow-x-auto" data-reveal>
-      <table class="w-full min-w-[560px] border-collapse text-left">
-        <thead><tr class="border-line border-b">
-          <th class="font-mono text-faint py-3 pr-4 text-xs font-normal">site</th>
-          <th class="font-mono text-faint py-3 pr-4 text-xs font-normal">visitors</th>
-          <th class="font-mono text-faint py-3 pr-4 text-xs font-normal">page views</th>
-          <th class="font-mono text-faint py-3 text-xs font-normal">since</th>
-        </tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr class="border-line border-b">
-              <td class="py-4 pr-4"><span class="text-heading font-medium">{r.site}</span> <span class="font-mono text-faint text-xs">· {r.label}</span></td>
-              <td class="font-mono text-faint py-4 pr-4" data-visitors={r.site}>—</td>
-              <td class="font-mono text-faint py-4 pr-4" data-views={r.site}>—</td>
-              <td class="font-mono text-faint py-4">not connected</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+
+<Base title="Numbers" description="Visitor numbers for wkazisan.pro.bd and the blog, and the blog's own counts.">
+  <div class="numbers">
+    <div class="wrap">
+      <section class="intro">
+        <h1>Numbers</h1>
+        <p class="lead">
+          Figures as they are counted. Visitor figures start when analytics is
+          connected; the blog's own counts are taken from its published content.
+        </p>
+      </section>
+
+      <section class="multiples">
+        {series.map((s) => {
+          const c = chart(s);
+          return (
+            <figure class="chart" id={s.id}>
+              <figcaption>
+                <h2>{s.title}</h2>
+                <p class="src">{s.src}</p>
+              </figcaption>
+              <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${s.title}: ${s.points.length ? s.points.map((p) => `${fmtDate(p.date)} ${p.label}`).join(", ") : s.emptyNote}`}>
+                <line x1={X0} x2={X1} y1={Y_AXIS} y2={Y_AXIS} class="axis" />
+                {c.path && <path d={c.path} class="line" />}
+                {c.first && c.dots.length > 1 && (
+                  <text x={c.first.cx + 2} y={c.first.cy - 9} class="val" text-anchor="start">{c.first.label}</text>
+                )}
+                {c.last && (
+                  <text x={Math.min(c.last.cx + 2, X1)} y={c.last.cy - 9} class="val strong" text-anchor={c.dots.length > 1 ? "end" : "middle"}>{c.last.label}</text>
+                )}
+                {!c.dots.length && (
+                  <text x={(X0 + X1) / 2} y={Y_AXIS - 14} class="val" text-anchor="middle">{s.emptyNote}</text>
+                )}
+                {c.dots.map((d) =>
+                  d.href ? (
+                    <a href={d.href}>
+                      <title>{fmtDate(d.date)}: {d.label}</title>
+                      <circle cx={d.cx} cy={d.cy} r="11" class="hit" />
+                      <circle cx={d.cx} cy={d.cy} r="4.5" class="dot" />
+                    </a>
+                  ) : (
+                    <g>
+                      <title>{fmtDate(d.date)}: {d.label}</title>
+                      <circle cx={d.cx} cy={d.cy} r="4.5" class="dot" />
+                    </g>
+                  ),
+                )}
+                {c.y0 && <text x={X0} y="153" class="yr" text-anchor="start">{c.y0}</text>}
+                {c.y1 && c.y1 !== c.y0 && <text x={X1} y="153" class="yr" text-anchor="end">{c.y1}</text>}
+              </svg>
+              <p class="caveat">{s.caveat}</p>
+              <details>
+                <summary>Figures and sources</summary>
+                <table>
+                  <tbody>
+                    {s.tableRows.map((r) => (
+                      <tr>
+                        <td>{r.when}</td>
+                        <td class="num">{r.value}</td>
+                        <td>{r.href ? <a href={r.href}>{r.source}</a> : r.source}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </figure>
+          );
+        })}
+      </section>
+
+      <p class="foot">
+        {posts.length} published posts · {topics.length} topics · {photos.length} photos ·
+        {bySection("poetry").length} poems published · {years.length ? `writing since ${years[0]}` : "no posts yet"}
+      </p>
     </div>
   </div>
-{ANALYTICS_CONNECTED && NUMBERS_ENDPOINT && (
+
+  {ANALYTICS_CONNECTED && NUMBERS_ENDPOINT && (
     <script define:vars={{ endpoint: NUMBERS_ENDPOINT }}>
-      fetch(endpoint).then((r) => r.json()).then((d) => {
-        for (const s of d.sites ?? []) {
-          const v = document.querySelector(`[data-visitors="${s.site}"]`);
-          const pv = document.querySelector(`[data-views="${s.site}"]`);
-          if (v && s.visitors != null) v.textContent = s.visitors.toLocaleString();
-          if (pv && s.pageViews != null) pv.textContent = s.pageViews.toLocaleString();
-        }
-      }).catch(() => {});
+      fetch(endpoint).then((r) => r.json()).catch(() => {});
     </script>
   )}
 </Base>
+
+<style>
+  /* Reference design tokens (ai-timeline numbers): paper, ink, rule, usage green.
+     Light theme matches the reference; dark is a faithful inversion. */
+  .numbers {
+    --paper: #e4e8e2;
+    --ink: #1d2b2e;
+    --ink-soft: #4d5d5f;
+    --rule: #a9b5b0;
+    --usage: #336b2e;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --measure: 68ch;
+    background: var(--paper);
+    color: var(--ink);
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    font-family: "Archivo Variable", "Inter Variable", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  :global(html[data-theme="dark"]) .numbers {
+    --paper: #161d1e;
+    --ink: #e2e8e2;
+    --ink-soft: #a7b5b0;
+    --rule: #3d4a47;
+    --usage: #7fb873;
+  }
+  .wrap {
+    padding-inline: var(--gutter);
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+  .intro {
+    gap: 1rem;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
+    display: grid;
+  }
+  h1 {
+    letter-spacing: -0.015em;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+  }
+  .lead {
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  .multiples {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 2.5rem 2rem;
+    display: grid;
+  }
+  .chart {
+    border-top: 2px solid var(--ink);
+    align-content: start;
+    gap: 0.5rem;
+    margin: 0;
+    padding-top: 0.6rem;
+    display: grid;
+  }
+  h2 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 700;
+    margin: 0;
+  }
+  .src {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    margin: 0.25rem 0 0;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .axis { stroke: var(--rule); stroke-width: 1px; }
+  .line {
+    fill: none;
+    stroke: var(--usage);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+  }
+  .dot {
+    fill: var(--usage);
+    stroke: var(--paper);
+    stroke-width: 2px;
+  }
+  .hit { fill: transparent; }
+  a:hover .dot, a:focus-visible .dot { fill: var(--ink); }
+  .yr { fill: var(--ink-soft); font-size: 11px; }
+  .val {
+    fill: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+  .val.strong { fill: var(--ink); font-size: 14px; font-weight: 700; }
+  .caveat {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+  details { font-size: 0.875rem; }
+  summary { cursor: pointer; color: var(--ink-soft); }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 0.4rem;
+  }
+  th, td {
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.2rem 0.4rem 0.2rem 0;
+    font-weight: 400;
+    vertical-align: top;
+  }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  td a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .foot {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.6rem;
+  }
+</style>
