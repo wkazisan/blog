@@ -20,6 +20,20 @@ function logoutNow() {
   location.reload();
 }
 let posts = [], photos = [], editing = null; // {path, sha}
+let selectedTags = [];
+function renderSelectedTags() {
+  $("tagChips").innerHTML = selectedTags.map((t, i) =>
+    `<button type="button" data-remove-tag="${i}" title="Remove topic">#${t.replace(/</g, "&lt;")} ×</button>`).join("");
+  document.querySelectorAll("[data-remove-tag]").forEach((b) => b.onclick = () => {
+    selectedTags.splice(+b.dataset.removeTag, 1); renderSelectedTags();
+  });
+}
+function addTagsFromInput() {
+  $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean).forEach((t) => {
+    if (!selectedTags.includes(t)) selectedTags.push(t);
+  });
+  $("fTags").value = ""; renderSelectedTags();
+}
 
 const msg = (t, err) => { const m = $("msg"); m.textContent = t; m.classList.toggle("err", !!err); };
 async function api(path, opts = {}) {
@@ -128,14 +142,10 @@ function render() {
     [photos.length, "photos"], [topics.size, "topics"],
   ];
   $("stats").innerHTML = stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-  const allTags = [...new Set(posts.flatMap((p) => p.data.tags || []))].sort();
-  $("tagList").innerHTML = allTags.map((t) => `<option value="${t}">`).join("");
-  $("tagChips").innerHTML = allTags.map((t) => `<button type="button" data-tag="${t}">#${t}</button>`).join("");
-  document.querySelectorAll("#tagChips button").forEach((b) => b.onclick = () => {
-    const cur = $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!cur.includes(b.dataset.tag)) cur.push(b.dataset.tag);
-    $("fTags").value = cur.join(", ");
-  });
+  // Suggestions only from topics already used on published posts — no preset list.
+  const allTags = [...new Set(pub.flatMap((p) => p.data.tags || []))].sort();
+  $("tagList").innerHTML = allTags.map((t) => `<option value="${t.replace(/"/g, "&quot;")}">`).join("");
+  renderSelectedTags();
   renderList(); renderPhotos();
 }
 function renderList() {
@@ -190,7 +200,7 @@ function editPost(p) {
   $("fLang").value = p.data.lang || "en";
   $("fDate").value = String(p.data.date || "").slice(0, 10);
   $("fDesc").value = p.data.description || "";
-  $("fTags").value = (p.data.tags || []).join(", ");
+  selectedTags = [...(p.data.tags || [])]; $("fTags").value = ""; renderSelectedTags();
   $("fCover").value = p.data.cover || ""; $("fCover").dispatchEvent(new Event("input"));
   $("fDraft").checked = !!p.data.draft;
   $("fFeatured").checked = !!p.data.featured;
@@ -202,11 +212,16 @@ function editPost(p) {
 }
 function clearEditor() {
   editing = null; $("tab-editor").reset(); $("editor").innerHTML = "";
+  selectedTags = []; renderSelectedTags();
   $("fSlug").disabled = false; $("editorTitle").textContent = "New post";
   $("fDate").value = new Date().toISOString().slice(0, 10);
   $("coverPreview").hidden = true; $("saveBtn").textContent = "Publish";
 }
 $("newBtn").onclick = clearEditor;
+$("fTags").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTagsFromInput(); }
+});
+$("fTags").addEventListener("blur", addTagsFromInput);
 $("previewBtn").onclick = () => {
   $("previewBody").innerHTML = `<h1>${$("fTitle").value.replace(/</g, "&lt;")}</h1>` + $("editor").innerHTML;
   $("previewDlg").showModal();
@@ -232,7 +247,8 @@ $("tab-editor").onsubmit = async (e) => {
     let cover = $("fCover").value.trim();
     if ($("fCoverFile").files[0]) { msg("Uploading cover…"); cover = await uploadImage($("fCoverFile").files[0]); }
     const q = (s) => JSON.stringify(String(s ?? ""));
-    const tags = $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean);
+    addTagsFromInput();
+    const tags = [...selectedTags];
     const fm = [
       "---",
       `title: ${q($("fTitle").value.trim())}`,

@@ -2,7 +2,7 @@
 title: "Enrolled: BSc in EEE at Uttara University"
 description: "On 4 December 2026 I enrolled in the diploma-holder BSc EEE programme. What I expect from it."
 date: 2026-12-04
-tags: ["education", "bsc", "uttara"]
+tags: []
 section: blog
 featured: false
 ---

@@ -2,7 +2,7 @@
 title: "Why this blog exists"
 description: "A notebook for automation, electrical work, poetry and the road from diploma to engineer."
 date: 2026-12-23
-tags: ["personal", "blog"]
+tags: []
 section: personal
 featured: true
 cover: "https://github.com/wkazisan.png?size=1200"

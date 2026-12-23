@@ -2,7 +2,7 @@
 title: "নিষ্ঠুরানন্দ"
 description: "একটি কবিতা — সম্পাদকের কাছে পাঠানো।"
 date: 2026-12-21
-tags: ["কবিতা", "submission"]
+tags: []
 lang: bn
 section: poetry
 featured: false

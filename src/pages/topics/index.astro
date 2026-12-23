@@ -11,6 +11,9 @@ const topics = [...counts.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompa
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/topics</p>
     <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Topics</h1>
     <p class="text-muted mt-4 max-w-xl" data-reveal>Every tag used on the blog. Tags appear here automatically when a post uses them. Each page lists its posts newest first.</p>
+    {topics.length === 0 ? (
+      <p class="text-muted border-line mt-14 rounded-lg border border-dashed p-6 text-sm" data-reveal>No topics yet — topics appear here automatically when a published post is given a topic.</p>
+    ) : (
     <ol class="mt-14 grid gap-x-10 sm:grid-cols-2">
       {topics.map(([tag, n], i) => (
         <li class="border-line border-b" data-reveal style={`--reveal-delay: ${Math.min(i,5)*60}ms`}>
@@ -22,5 +25,6 @@ const topics = [...counts.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompa
         </li>
       ))}
     </ol>
+    )}
   </div>
 </Base>

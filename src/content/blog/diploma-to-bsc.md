@@ -2,7 +2,7 @@
 title: "From diploma to BSc: my road so far"
 description: "SSC Vocational, diploma in electrical technology at Mymensingh Polytechnic, and now BSc EEE at Uttara University."
 date: 2026-12-10
-tags: ["education", "diploma", "journey"]
+tags: []
 section: blog
 featured: false
 ---

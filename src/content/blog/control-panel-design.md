@@ -2,7 +2,7 @@
 title: "Control panel design: RLC and MCC basics I use"
 description: "Layout, wire sizing, protection and labelling — the checklist I run before a panel is powered."
 date: 2026-12-15
-tags: ["panel", "design", "electrical"]
+tags: []
 section: blog
 featured: true
 cover: "https://wkazisan.pro.bd/images/plc-hero-static.webp"

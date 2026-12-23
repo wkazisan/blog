@@ -2,7 +2,7 @@
 title: "30 days of Solar PV: class notes"
 description: "Following a 30-day Solar PV master class — panels, inverters, batteries and net metering."
 date: 2026-12-22
-tags: ["solar", "renewable", "learning"]
+tags: []
 section: blog
 featured: false
 ---

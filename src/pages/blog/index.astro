@@ -13,6 +13,12 @@ const byTag = tags.map((t) => ({ tag: t, posts: posts.filter((p) => p.data.tags.
     <button class="tag-btn btn !px-3 !py-1.5 !text-xs" data-tag="">all · {posts.length}</button>
     {byTag.map(({tag, posts: tp}) => <button class="tag-btn btn !px-3 !py-1.5 !text-xs" data-tag={tag}>#{tag} · {tp.length}</button>)}
   </nav>
+  {byTag.length === 0 && (
+    <section class="mb-14">
+      <p class="text-muted border-line mb-8 rounded-lg border border-dashed p-6 text-sm" data-reveal>No topics yet — topics appear here automatically when a published post is given a topic. All posts are listed below.</p>
+      <PostRows posts={posts} />
+    </section>
+  )}
   {byTag.map(({tag, posts: tp}) => (
     <section class="tag-group mb-14" data-group={tag}>
       <h2 class="font-mono text-accent mb-4 text-sm">#{tag} <span class="text-faint">· {tp.length}</span></h2>

@@ -2,7 +2,7 @@
 title: "কবিতন্ত্র"
 description: "একটি কবিতা — মাসিক রক্তজবায় পাঠানো, প্রাপ্তি স্বীকার হয়েছে।"
 date: 2026-12-21
-tags: ["কবিতা", "submission"]
+tags: []
 lang: bn
 section: poetry
 featured: false

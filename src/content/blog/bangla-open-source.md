@@ -2,7 +2,7 @@
 title: "Bangla translations merged upstream"
 description: "Starlight and zigbee-herdsman-converters merged my Bangla work in December 2026."
 date: 2026-12-22
-tags: ["open-source", "bangla", "personal"]
+tags: []
 section: personal
 featured: false
 ---

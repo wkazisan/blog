@@ -2,7 +2,7 @@
 title: "WattWise beta: electrical calculators for Bangladesh"
 description: "Why I built WattWise, what the beta includes, and the rule behind every number it shows."
 date: 2026-12-20
-tags: ["wattwise", "electrical", "bangladesh"]
+tags: []
 section: blog
 featured: true
 cover: "https://wkazisan.pro.bd/og.png"

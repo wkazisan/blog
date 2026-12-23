@@ -2,7 +2,7 @@
 title: "VFD, HMI and motor control: what I keep relearning"
 description: "Star-delta, soft starting, drive parameters and screens operators actually understand."
 date: 2026-12-01
-tags: ["vfd", "hmi", "motor-control"]
+tags: []
 section: blog
 featured: false
 ---

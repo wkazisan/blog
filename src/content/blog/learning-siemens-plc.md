@@ -2,7 +2,7 @@
 title: "Learning Siemens PLC: notes from the trainee bench"
 description: "S7-1200, TIA Portal and the habit of checking wiring before blaming the program."
 date: 2026-11-09
-tags: ["plc", "automation", "siemens"]
+tags: []
 section: blog
 featured: true
 cover: "https://wkazisan.pro.bd/images/plc-hero-static.webp"

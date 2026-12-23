@@ -82,10 +82,10 @@ import Logo from "@/components/Logo.astro";
             <label>Language <select id="fLang"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
           </div>
           <label>Description (summary) <textarea id="fDesc" rows="2"></textarea></label>
-          <label>Topics / tags (comma separated — new ones appear in Topics automatically)
-            <input id="fTags" list="tagList" placeholder="plc, automation" /><datalist id="tagList"></datalist>
+          <label>Topics (type a topic and press Enter — new topics appear in Topics automatically after publish; suggestions come only from topics already used)
+            <input id="fTags" list="tagList" placeholder="Type a topic, press Enter" autocomplete="off" /><datalist id="tagList"></datalist>
           </label>
-          <div id="tagChips" class="chips"></div>
+          <div id="tagChips" class="chips" aria-label="Selected topics"></div>
           <label>Cover image <input id="fCoverFile" type="file" accept="image/*" /></label>
           <label>…or cover image URL <input id="fCover" placeholder="https://…" /></label>
           <img id="coverPreview" alt="" hidden />
