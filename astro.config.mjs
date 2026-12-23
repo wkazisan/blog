@@ -11,7 +11,7 @@ export default defineConfig({
   output: "static",
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  integrations: [sitemap({ filter: (page) => !/\/(admin|numbers)(\/|$)/.test(page) })],
+  integrations: [sitemap({ filter: (page) => !page.includes("desk-3eef6cad7570") && !page.includes("/numbers") })],
   vite: { plugins: [tailwindcss()] },
   markdown: {
     shikiConfig: {

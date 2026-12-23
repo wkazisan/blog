@@ -1,0 +1,149 @@
+---
+import Logo from "@/components/Logo.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Blog Admin — Ahmed Zisan</title>
+    <link rel="icon" type="image/svg+xml" href="/blog/favicon.svg" />
+    <link rel="stylesheet" href="/blog/desk-3eef6cad7570.css" />
+    <script is:inline>
+      try {
+        var s = localStorage.getItem("wkazisan-theme");
+        document.documentElement.dataset.theme = s || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      } catch (e) { document.documentElement.dataset.theme = "dark"; }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><Logo size={26} /><strong>Ahmed Zisan — Blog Admin</strong></div>
+      <div>
+        <a href="/blog/" target="_blank" rel="noopener">View blog</a>
+        <button id="themeToggle" class="ghost">Day / night</button>
+        <button id="logout" class="ghost" hidden>Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="login" class="card">
+        <h1>Login</h1>
+        <p>Paste your GitHub fine-grained personal access token. It is stored <strong>only in this browser</strong> (localStorage) — clearing browser data logs you out, posts stay safe in GitHub.</p>
+        <ol>
+          <li>GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token</li>
+          <li>Repository access: <strong>Only select repositories → wkazisan/blog</strong></li>
+          <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong> (nothing else needed)</li>
+          <li>Generate, copy, paste below.</li>
+        </ol>
+        <label>GitHub token <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" /></label>
+        <label>Stay logged in
+          <select id="remember"><option value="tab">This tab only (auto-logout on close)</option><option value="day">1 day</option><option value="month">30 days</option></select>
+        </label>
+        <label><input id="idleLogout" type="checkbox" checked style="width:auto" /> Auto-logout after 30 minutes idle</label>
+        <button id="loginBtn" class="primary">Login</button>
+        <p id="loginMsg" class="msg" role="status"></p>
+      </section>
+
+      <section id="app" hidden>
+        <div class="stats" id="stats"></div>
+        <nav class="tabs">
+          <button data-tab="posts" class="tab active">Posts</button>
+          <button data-tab="editor" class="tab">New post</button>
+          <button data-tab="photos" class="tab">Photos</button>
+        </nav>
+        <p id="msg" class="msg" role="status"></p>
+
+        <div id="tab-posts" class="tabpane card">
+          <div class="row">
+            <input id="search" type="search" placeholder="Search title or tag…" />
+            <select id="filterSection">
+              <option value="">All sections</option><option value="blog">Blog</option>
+              <option value="poetry">Poetry</option><option value="personal">Personal</option>
+            </select>
+            <select id="filterState">
+              <option value="">All</option><option value="published">Published</option><option value="draft">Draft</option>
+            </select>
+            <button id="refresh" class="ghost">Refresh</button>
+          </div>
+          <ul id="postList" class="list"></ul>
+        </div>
+
+        <form id="tab-editor" class="tabpane card" hidden>
+          <h2 id="editorTitle">New post</h2>
+          <label>Title <input id="fTitle" required /></label>
+          <label>Slug (URL) <input id="fSlug" placeholder="auto from title" /></label>
+          <div class="row">
+            <label>Section
+              <select id="fSection"><option value="blog">Blog</option><option value="poetry">Poetry</option><option value="personal">Personal</option></select>
+            </label>
+            <label>Date <input id="fDate" type="date" /></label>
+            <label>Language <select id="fLang"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
+          </div>
+          <label>Description (summary) <textarea id="fDesc" rows="2"></textarea></label>
+          <label>Topics / tags (comma separated — new ones appear in Topics automatically)
+            <input id="fTags" list="tagList" placeholder="plc, automation" /><datalist id="tagList"></datalist>
+          </label>
+          <div id="tagChips" class="chips"></div>
+          <label>Cover image <input id="fCoverFile" type="file" accept="image/*" /></label>
+          <label>…or cover image URL <input id="fCover" placeholder="https://…" /></label>
+          <img id="coverPreview" alt="" hidden />
+          <div class="toolbar" role="toolbar" aria-label="Formatting">
+            <button type="button" data-cmd="bold"><b>B</b></button>
+            <button type="button" data-cmd="italic"><i>I</i></button>
+            <button type="button" data-block="H2">H2</button>
+            <button type="button" data-block="H3">H3</button>
+            <button type="button" data-cmd="insertUnorderedList">• List</button>
+            <button type="button" data-cmd="insertOrderedList">1. List</button>
+            <button type="button" data-block="BLOCKQUOTE">Quote</button>
+            <button type="button" id="codeBtn">Code</button>
+            <select id="codeLang" aria-label="Code language" style="width:auto;margin:0;padding:6px">
+              <option value="st">Structured Text (ST)</option><option value="c">C</option><option value="cpp">C++</option>
+              <option value="arduino">Arduino</option><option value="python">Python</option><option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option><option value="html">HTML</option><option value="css">CSS</option>
+              <option value="bash">Bash</option><option value="json">JSON</option><option value="yaml">YAML</option>
+              <option value="sql">SQL</option><option value="rust">Rust</option><option value="matlab">MATLAB</option>
+              <option value="gcode">G-code</option><option value="text">Plain text</option>
+            </select>
+            <button type="button" id="codeBlockBtn">Code block</button>
+            <button type="button" id="linkBtn">Link</button>
+            <button type="button" id="imgBtn">Image</button>
+            <input id="inlineImg" type="file" accept="image/*" hidden />
+          </div>
+          <div id="editor" contenteditable="true" aria-label="Post content"></div>
+          <div class="row checks">
+            <label><input id="fDraft" type="checkbox" /> Draft (hidden)</label>
+            <label><input id="fFeatured" type="checkbox" /> Featured article</label>
+          </div>
+          <details>
+            <summary>SEO (optional)</summary>
+            <label>SEO title <input id="fSeoTitle" /></label>
+            <label>SEO description <textarea id="fSeoDesc" rows="2"></textarea></label>
+          </details>
+          <div class="row">
+            <button type="button" id="previewBtn" class="ghost">Preview</button>
+            <button type="submit" class="primary" id="saveBtn">Publish</button>
+            <button type="button" id="newBtn" class="ghost">Clear / new</button>
+          </div>
+          <p class="hint">Publish commits the post to GitHub (wkazisan/blog, branch main). The site rebuilds itself in about a minute.</p>
+        </form>
+
+        <div id="tab-photos" class="tabpane card" hidden>
+          <h2>Upload photo</h2>
+          <label>Title <input id="pTitle" /></label>
+          <label>Location <input id="pLocation" placeholder="Mymensingh, Bangladesh" /></label>
+          <label>Photo <input id="pFile" type="file" accept="image/*" /></label>
+          <button id="photoBtn" class="primary">Upload to gallery</button>
+          <ul id="photoList" class="list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="previewDlg">
+      <article id="previewBody"></article>
+      <button id="previewClose" class="primary">Close</button>
+    </dialog>
+    <script src="/blog/desk-3eef6cad7570.js" defer></script>
+  </body>
+</html>
