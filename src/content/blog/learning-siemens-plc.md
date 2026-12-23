@@ -20,3 +20,10 @@ I trained in industrial automation at Ulterior Engineering Ltd and I am still se
 ## The habit that matters most
 
 Check the wiring and the field device before blaming the program. Most "PLC faults" I have chased were a loose terminal, a wrong sensor, or a supply that was not what the drawing said.
+
+```st
+// Structured Text example
+IF Start_Button AND NOT Fault THEN
+    Motor_Run := TRUE;
+END_IF;
+```

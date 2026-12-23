@@ -13,5 +13,11 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [sitemap({ filter: (page) => !/\/(admin|numbers)(\/|$)/.test(page) })],
   vite: { plugins: [tailwindcss()] },
-  markdown: { shikiConfig: { theme: "night-owl" } },
+  markdown: {
+    shikiConfig: {
+      theme: "night-owl",
+      langs: ["c", "cpp", "python", "javascript", "typescript", "html", "css", "bash", "json", "yaml", "sql", "rust", "matlab", "pascal", "text"],
+      langAlias: { st: "pascal", arduino: "cpp", gcode: "text" },
+    },
+  },
 });

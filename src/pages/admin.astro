@@ -10,12 +10,19 @@ import Logo from "@/components/Logo.astro";
     <title>Blog Admin — Ahmed Zisan</title>
     <link rel="icon" type="image/svg+xml" href="/blog/favicon.svg" />
     <link rel="stylesheet" href="/blog/admin.css" />
+    <script is:inline>
+      try {
+        var s = localStorage.getItem("wkazisan-theme");
+        document.documentElement.dataset.theme = s || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      } catch (e) { document.documentElement.dataset.theme = "dark"; }
+    </script>
   </head>
   <body>
     <header class="top">
       <div class="brand"><Logo size={26} /><strong>Ahmed Zisan — Blog Admin</strong></div>
       <div>
         <a href="/blog/" target="_blank" rel="noopener">View blog</a>
+        <button id="themeToggle" class="ghost">Day / night</button>
         <button id="logout" class="ghost" hidden>Logout</button>
       </div>
     </header>
@@ -87,6 +94,15 @@ import Logo from "@/components/Logo.astro";
             <button type="button" data-cmd="insertOrderedList">1. List</button>
             <button type="button" data-block="BLOCKQUOTE">Quote</button>
             <button type="button" id="codeBtn">Code</button>
+            <select id="codeLang" aria-label="Code language" style="width:auto;margin:0;padding:6px">
+              <option value="st">Structured Text (ST)</option><option value="c">C</option><option value="cpp">C++</option>
+              <option value="arduino">Arduino</option><option value="python">Python</option><option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option><option value="html">HTML</option><option value="css">CSS</option>
+              <option value="bash">Bash</option><option value="json">JSON</option><option value="yaml">YAML</option>
+              <option value="sql">SQL</option><option value="rust">Rust</option><option value="matlab">MATLAB</option>
+              <option value="gcode">G-code</option><option value="text">Plain text</option>
+            </select>
+            <button type="button" id="codeBlockBtn">Code block</button>
             <button type="button" id="linkBtn">Link</button>
             <button type="button" id="imgBtn">Image</button>
             <input id="inlineImg" type="file" accept="image/*" hidden />

@@ -72,8 +72,15 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <meta name="twitter:image" content={ogImage} />
     <script is:inline>
-      // Mark JS availability before first paint so reveal styles apply cleanly.
       document.documentElement.classList.add("has-js");
+      // Day/night: saved choice wins; else system preference; else local time (06:00-18:00 light).
+      try {
+        var saved = localStorage.getItem("wkazisan-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark"
+          : (new Date().getHours() >= 6 && new Date().getHours() < 18 ? "light" : "dark"));
+        document.documentElement.dataset.theme = theme;
+      } catch (e) { document.documentElement.dataset.theme = "dark"; }
     </script>
   </head>
   <body>

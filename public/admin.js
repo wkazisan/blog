@@ -45,7 +45,12 @@ function mdToHtml(md) {
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
   const out = []; let list = null;
+  md = md.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) =>
+    "\n\x01PRE:" + (lang || "text") + ":" + encodeURIComponent(code.replace(/\n$/, "")) + "\x01\n");
   for (const raw of md.split(/\r?\n/)) {
+    const pre = raw.trim().match(/^\x01PRE:(\w*):(.*)\x01$/);
+    if (pre) { if (list) { out.push(`</${list}>`); list = null; }
+      out.push(`<pre data-lang="${pre[1]}"><code>${esc(decodeURIComponent(pre[2]))}</code></pre>`); continue; }
     const line = raw.trim();
     if (!line) { if (list) { out.push(`</${list}>`); list = null; } continue; }
     const h = line.match(/^(#{1,4})\s+(.*)/), li = line.match(/^[-*]\s+(.*)/), ol = line.match(/^\d+[.)]\s+(.*)/);
@@ -66,6 +71,7 @@ function htmlToMd(node) {
       case "BR": return "\n";
       case "STRONG": case "B": return `**${inner}**`;
       case "EM": case "I": return `*${inner}*`;
+      case "PRE": return "\n\n```" + (n.dataset.lang || "text") + "\n" + n.textContent.replace(/\n$/, "") + "\n```\n\n";
       case "CODE": return "`" + inner + "`";
       case "A": return `[${inner}](${n.getAttribute("href") || ""})`;
       case "IMG": return `\n\n![${n.getAttribute("alt") || ""}](${n.getAttribute("src") || ""})\n\n`;
@@ -265,6 +271,19 @@ $("photoBtn").onclick = async () => {
     msg("Photo uploaded to gallery. Site rebuilds in about a minute.");
     await loadAll();
   } catch (e) { msg(e.message, true); }
+};
+
+$("themeToggle").onclick = () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("wkazisan-theme", t); } catch {}
+};
+$("codeBlockBtn").onclick = () => {
+  const lang = $("codeLang").value;
+  const sel = getSelection().toString() || "// your code here";
+  document.execCommand("insertHTML", false,
+    `<pre data-lang="${lang}"><code>${sel.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</code></pre><p><br></p>`);
+  $("editor").focus();
 };
 
 // ---- auth ----

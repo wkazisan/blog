@@ -43,6 +43,7 @@ import Icon from "@/components/Icon.astro";
       }
       <li><a href="/blog/search" aria-label="Search posts" class="text-body hover:text-accent transition-colors"><Icon name="search" size={18} /></a></li>
       <li><a href="/blog/rss.xml" aria-label="RSS feed" class="text-body hover:text-accent transition-colors"><Icon name="rss" size={18} /></a></li>
+      <li><button id="theme-toggle" aria-label="Toggle day/night theme" class="text-body hover:text-accent transition-colors"><span data-theme-icon>◐</span></button></li>
     </ol>
   </nav>
 </header>
@@ -69,6 +70,7 @@ import Icon from "@/components/Icon.astro";
   }
   <li><a href="/blog/search" class="font-mono text-body hover:text-accent text-base transition-colors">search</a></li>
   <li><a href="/blog/rss.xml" class="font-mono text-body hover:text-accent text-base transition-colors">rss</a></li>
+  <li><button id="theme-toggle-m" class="font-mono text-body hover:text-accent text-base transition-colors">day / night</button></li>
 </ol>
 
 <div id="nav-scrim" class="fixed inset-0 z-30 hidden bg-black/60 lg:hidden"></div>
@@ -100,6 +102,15 @@ import Icon from "@/components/Icon.astro";
 
 <script>
   const header = document.getElementById("site-nav")!;
+  const setTheme = (t: string) => {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("wkazisan-theme", t); } catch {}
+    document.querySelectorAll("[data-theme-icon]").forEach((el) => (el.textContent = t === "light" ? "☾" : "☀"));
+  };
+  document.querySelectorAll("[data-theme-icon]").forEach((el) => (el.textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀"));
+  const flipTheme = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  document.getElementById("theme-toggle")?.addEventListener("click", flipTheme);
+  document.getElementById("theme-toggle-m")?.addEventListener("click", flipTheme);
   const toggle = document.getElementById("nav-toggle");
   const menu = document.getElementById("nav-menu");
   const scrim = document.getElementById("nav-scrim");

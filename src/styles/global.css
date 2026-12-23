@@ -35,6 +35,24 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f6f7fb;
+  --color-bg-raised: #ffffff;
+  --color-surface: #ffffff;
+  --color-line: #d8dce8;
+  --color-heading: #171a26;
+  --color-body: #3d4356;
+  --color-muted: #5d6478;
+  --color-faint: #7c8296;
+  --color-accent: #4a54c4;
+  --color-accent-soft: rgba(74, 84, 196, 0.1);
+  --color-agent: #5d6478;
+}
+html[data-theme="light"] .prose pre { background: #171a26 !important; }
+html[data-theme="light"] .prose code { background: rgba(74,84,196,.1); }
+html {
   /* Every size on the site is rem-based, so the root size is the one dial
      that scales type and spacing together. It has to be responsive: a flat
      120% is comfortable on a laptop and enormous on a phone, where it cost
