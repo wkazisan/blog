@@ -1,6 +1,70 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
+   Bangla fonts (self-hosted via Fontsource, bengali subset woff2 only).
+   unicode-range limits downloads to pages that actually contain Bangla
+   glyphs, so English pages pay nothing. Hind Siliguri = clean Bangla
+   sans for body/UI; Noto Serif Bengali = literary serif for Bangla
+   headings and poetry.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-400-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-500-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-700-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../node_modules/@fontsource/noto-serif-bengali/files/noto-serif-bengali-bengali-400-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../../node_modules/@fontsource/noto-serif-bengali/files/noto-serif-bengali-bengali-600-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../../node_modules/@fontsource/noto-serif-bengali/files/noto-serif-bengali-bengali-700-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC;
+}
+
+/* ---------------------------------------------------------------------------
    Design tokens — "Ink & Iris": neutral-cool ink under a periwinkle accent.
    Defined in guilyx/branding; keep the two in sync.
 
@@ -22,9 +86,10 @@
   /* colour of the hero flock; read by the canvas so palettes swap cleanly */
   --color-agent: #858b9c;
 
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --font-display: "Space Grotesk Variable", "Noto Serif Bengali", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Hind Siliguri", ui-monospace, "SF Mono", monospace;
+  --font-bangla-serif: "Noto Serif Bengali", "Hind Siliguri", serif;
 
   --ease-swift: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
@@ -292,4 +357,36 @@ html.has-js [data-reveal].is-visible {
 }
 .prose td strong {
   @apply text-heading font-medium;
+}
+
+/* ---------------------------------------------------------------------------
+   Bangla typography — conjuncts (যুক্তাক্ষর) need taller lines, and
+   letter-spacing must never touch Bangla (it breaks joined letters).
+--------------------------------------------------------------------------- */
+:lang(bn) body,
+body :lang(bn) {
+  line-height: 1.85;
+}
+:lang(bn) h1, :lang(bn) h2, :lang(bn) h3, :lang(bn) h4,
+h1:lang(bn), h2:lang(bn), h3:lang(bn), h4:lang(bn) {
+  font-family: var(--font-bangla-serif);
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+:lang(bn) .prose {
+  line-height: 1.9;
+}
+:lang(bn) .prose blockquote {
+  font-family: var(--font-bangla-serif);
+}
+/* Poetry reads in the literary serif, a touch larger. */
+article[data-section="poetry"] .prose {
+  font-family: var(--font-bangla-serif);
+  font-size: 1.08em;
+  line-height: 2;
+}
+article[data-section="poetry"] h1 {
+  font-family: var(--font-bangla-serif);
+  letter-spacing: normal;
+  line-height: 1.5;
 }

@@ -32,3 +32,7 @@ html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="
 #editor pre{position:relative}#editor pre::before{content:attr(data-lang);position:absolute;top:4px;right:10px;font-size:.68rem;color:#9aa1b5;text-transform:uppercase}
 #editor table,.previewPane table{border-collapse:collapse}#editor td,#editor th,.previewPane td,.previewPane th{border:1px solid var(--line);padding:6px 10px}
 .toolbar select{max-width:190px}
+/* Bangla fonts (Hind Siliguri body, Noto Serif Bengali poetry/headings) */
+body{font-family:system-ui,"Hind Siliguri",sans-serif}
+#editor,.previewPane{font-family:system-ui,"Hind Siliguri",sans-serif;line-height:1.85}
+#editor h1,#editor h2,#editor h3,.previewPane h1,.previewPane h2,.previewPane h3{font-family:"Noto Serif Bengali","Hind Siliguri",serif;letter-spacing:normal;line-height:1.5}
