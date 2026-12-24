@@ -23,6 +23,7 @@ export default defineConfig({
         "csharp", "go", "php", "kotlin", "swift", "dart", "sql", "bash",
         "powershell", "html", "css", "json", "yaml", "matlab", "pascal", "text",
         "verilog", "vhdl", "asm",
+        "ruby", "r", "lua", "solidity", "docker", "toml", "ini", "graphql",
       ],
       langAlias: {
         st: "pascal", structuredtext: "pascal", ladder: "text", fbd: "text",
@@ -30,6 +31,8 @@ export default defineConfig({
         arduino: "cpp", gcode: "text", ts: "typescript", js: "javascript",
         py: "python", sh: "bash", shell: "bash", cs: "csharp", kt: "kotlin",
         yml: "yaml", plaintext: "text",
+        golang: "go", rb: "ruby", flutter: "dart", ps1: "powershell",
+        dockerfile: "docker", gql: "graphql",
       },
     },
   },
