@@ -22,9 +22,11 @@ export default defineConfig({
         "rust", "java", "typescript", "javascript", "python", "c", "cpp",
         "csharp", "go", "php", "kotlin", "swift", "dart", "sql", "bash",
         "powershell", "html", "css", "json", "yaml", "matlab", "pascal", "text",
+        "verilog", "vhdl", "asm",
       ],
       langAlias: {
-        st: "pascal", structuredtext: "pascal", ladder: "text",
+        st: "pascal", structuredtext: "pascal", ladder: "text", fbd: "text",
+        assembly: "asm",
         arduino: "cpp", gcode: "text", ts: "typescript", js: "javascript",
         py: "python", sh: "bash", shell: "bash", cs: "csharp", kt: "kotlin",
         yml: "yaml", plaintext: "text",
