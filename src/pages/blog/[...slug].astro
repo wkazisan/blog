@@ -11,7 +11,15 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const allPosts = await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date());
+const related = allPosts
+  .filter((p) => p.id !== post.id && p.data.section === post.data.section)
+  .map((p) => ({ p, score: p.data.tags.filter((t) => post.data.tags.includes(t)).length }))
+  .sort((a, b) => b.score - a.score || b.p.data.date.valueOf() - a.p.data.date.valueOf())
+  .slice(0, 3)
+  .map(({ p }) => p);
 const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric" });
 ---
 
@@ -48,12 +56,69 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day:
       <h1 class="text-2xl font-semibold sm:text-3xl">{post.data.title}</h1>
       <p class="font-mono text-muted mt-4 text-xs">
         <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
-        {post.data.tags.map((t) => <span class="text-faint ml-3">#{t}</span>)}
-      </p>
+        </p>
+      {post.data.tags.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {post.data.tags.map((t) => (
+            <li><a href={`/topics/${encodeURIComponent(t)}/`} class="topic-pill">#{t}</a></li>
+          ))}
+        </ul>
+      )}
     </header>
+    {toc.length >= 2 && (
+      <nav aria-label="Table of contents" class="border-line bg-bg-raised mb-10 rounded-lg border p-5">
+        <p class="font-mono text-faint mb-3 text-xs">contents</p>
+        <ul class="space-y-1.5 text-sm">
+          {toc.map((h) => (
+            <li class={h.depth === 3 ? "pl-4" : ""}><a href={`#${h.slug}`} class="text-muted hover:text-accent transition-colors">{h.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
     {post.data.cover && <img src={post.data.cover} alt={post.data.coverAlt ?? post.data.title} width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" class="border-line mb-10 aspect-[1200/630] w-full rounded-lg border object-cover" />}
     <div class="prose">
       <Content />
     </div>
+    {related.length > 0 && (
+      <aside class="border-line mt-16 border-t pt-10">
+        <h2 class="font-mono text-faint mb-5 text-xs font-normal">related posts</h2>
+        <ul class="space-y-2">
+          {related.map((p) => (
+            <li>
+              <a href={`/blog/${p.id}/`} class="group border-line hover:border-accent/40 hover:bg-bg-raised -mx-4 block rounded-lg border border-transparent px-4 py-4 transition-colors">
+                <span class="group-hover:text-accent font-medium transition-colors">{p.data.title}</span>
+                <span class="text-muted mt-1 block text-sm">{p.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
   </article>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <script>
+    // Reading progress bar + code-block copy buttons (post pages only).
+    const bar = document.getElementById("reading-progress");
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    document.querySelectorAll(".prose pre").forEach((pre) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy";
+      btn.textContent = "copy";
+      btn.setAttribute("aria-label", "Copy code");
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+          btn.textContent = "copied";
+        } catch { btn.textContent = "failed"; }
+        setTimeout(() => (btn.textContent = "copy"), 1600);
+      });
+      pre.appendChild(btn);
+    });
+  </script>
 </Base>

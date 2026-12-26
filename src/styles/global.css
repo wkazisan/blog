@@ -390,3 +390,42 @@ article[data-section="poetry"] h1 {
   letter-spacing: normal;
   line-height: 1.5;
 }
+
+/* ---------------------------------------------------------------------------
+   Polish (26 Dec 2026): reading progress, topic pills, code copy button,
+   post-card hover lift. Design tokens unchanged.
+--------------------------------------------------------------------------- */
+#reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 90;
+  pointer-events: none;
+}
+.topic-pill {
+  @apply font-mono text-muted border-line inline-block rounded-full border px-3 py-1 text-xs;
+  transition: color 0.2s var(--ease-swift), border-color 0.2s var(--ease-swift), background-color 0.2s var(--ease-swift);
+}
+.topic-pill:hover,
+.topic-pill:focus-visible {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.prose pre { position: relative; }
+.code-copy {
+  @apply font-mono text-faint border-line absolute top-2 right-2 rounded border px-2 py-0.5 text-[0.68rem];
+  background: var(--color-bg);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-swift), color 0.2s var(--ease-swift);
+}
+.prose pre:hover .code-copy,
+.code-copy:focus-visible { opacity: 1; }
+.code-copy:hover { color: var(--color-accent); }
+@media (hover: none) { .code-copy { opacity: 0.85; } }
