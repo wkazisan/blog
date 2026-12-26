@@ -1,7 +1,7 @@
 ---
 title: "Net metering ও rooftop solar — বাংলাদেশে মূল ধারণা"
 description: "Rooftop solar, net metering credit, panel sizing-এর প্রাথমিক হিসাব।"
-date: 2026-12-27
+date: 2026-12-26
 tags: ["solar","net metering","Bangladesh"]
 lang: bn
 section: blog
