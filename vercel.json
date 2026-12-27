@@ -1,7 +1,234 @@
 {
   "redirects": [
-    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true },
-    { "source": "/posts", "destination": "/blog/", "permanent": true },
-    { "source": "/posts/", "destination": "/blog/", "permanent": true }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "permanent": true
+    },
+    {
+      "source": "/posts",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/posts/",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/%E0%A6%95%E0%A6%AC%E0%A6%BF%E0%A6%A4%E0%A6%BE",
+      "destination": "/topics/poetry/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/%E0%A6%95%E0%A6%AC%E0%A6%BF%E0%A6%A4%E0%A6%BE/",
+      "destination": "/topics/poetry/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/%E0%A6%86%E0%A6%B9%E0%A6%AE%E0%A7%8D%E0%A6%AE%E0%A7%87%E0%A6%A6%20%E0%A6%9C%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%A8",
+      "destination": "/topics/poetry/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/%E0%A6%86%E0%A6%B9%E0%A6%AE%E0%A7%8D%E0%A6%AE%E0%A7%87%E0%A6%A6%20%E0%A6%9C%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%A8/",
+      "destination": "/topics/poetry/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/cable%20size",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/cable%20size/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/voltage%20drop",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/voltage%20drop/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/Bangladesh",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/Bangladesh/",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/viva",
+      "destination": "/topics/career/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/viva/",
+      "destination": "/topics/career/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/interview",
+      "destination": "/topics/career/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/interview/",
+      "destination": "/topics/career/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/diploma",
+      "destination": "/topics/education/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/diploma/",
+      "destination": "/topics/education/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/electricity%20bill",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/electricity%20bill/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/DPDC",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/DPDC/",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/DESCO",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/DESCO/",
+      "destination": "/topics/bangladesh/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/earthing",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/earthing/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/electrical%20safety",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/electrical%20safety/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/IPS",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/IPS/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/battery%20backup",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/battery%20backup/",
+      "destination": "/topics/electrical/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/net%20metering",
+      "destination": "/topics/solar/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/net%20metering/",
+      "destination": "/topics/solar/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/PLC",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/PLC/",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/Siemens",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/Siemens/",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/star%20delta",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/star%20delta/",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/motor",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/motor/",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/starter",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/topics/starter/",
+      "destination": "/topics/automation/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/)[^.]*)",
+      "destination": "/:path/",
+      "permanent": true
+    }
   ]
 }

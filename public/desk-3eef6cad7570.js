@@ -28,8 +28,9 @@ function renderSelectedTags() {
     selectedTags.splice(+b.dataset.removeTag, 1); renderSelectedTags();
   });
 }
+const slugifyTag = (s) => s.toLowerCase().trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || s.trim().toLowerCase();
 function addTagsFromInput() {
-  $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean).forEach((t) => {
+  $("fTags").value.split(",").map(slugifyTag).filter(Boolean).forEach((t) => {
     if (!selectedTags.includes(t)) selectedTags.push(t);
   });
   $("fTags").value = ""; renderSelectedTags();

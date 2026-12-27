@@ -7,7 +7,7 @@ const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))].sort((a,
 const palette: Record<string,string> = { blog: "#8b95f0", poetry: "#c4587a", personal: "#58b09c" };
 const cell = (y: number, q: number, sec: string) => posts.filter((p) => p.data.section === sec && p.data.date.getFullYear() === y && Math.floor(p.data.date.getMonth()/3) === q);
 ---
-<Base title="Sitemaps" description="Every post on Ahmed Zisan's blog, mapped by year, quarter and section.">
+<Base noindex title="Sitemaps" description="Every post on Ahmed Zisan's blog, mapped by year, quarter and section.">
   <div class="pt-36 pb-24">
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/sitemaps</p>
     <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Sitemaps</h1>
@@ -39,7 +39,7 @@ const cell = (y: number, q: number, sec: string) => posts.filter((p) => p.data.s
       </table>
     </div>
     <nav class="font-mono text-muted mt-12 flex flex-wrap gap-x-6 gap-y-2 text-xs">
-      <a class="link" href="/">home</a><a class="link" href="/blog">blog</a><a class="link" href="/topics">topics</a><a class="link" href="/poetry">poetry</a><a class="link" href="/personal">personal</a><a class="link" href="/photos">photos</a><a class="link" href="/rss.xml">rss</a>
+      <a class="link" href="/">home</a><a class="link" href="/blog/">blog</a><a class="link" href="/topics/">topics</a><a class="link" href="/poetry/">poetry</a><a class="link" href="/personal/">personal</a><a class="link" href="/photos/">photos</a><a class="link" href="/rss.xml">rss</a>
     </nav>
   </div>
 </Base>

@@ -2,7 +2,7 @@
 title: "বাসার IPS sizing — কত VA, কত Ah battery লাগবে"
 description: "Load shedding-এর জন্য IPS ও battery হিসাব: মোট load, VA, Ah, DoD ও backup ঘণ্টা, উদাহরণসহ।"
 date: 2026-12-26
-tags: ["IPS", "battery backup", "Bangladesh"]
+tags: ["electrical", "bangladesh"]
 section: blog
 featured: false
 ---

@@ -4,7 +4,7 @@ import Base from "@/layouts/Base.astro";
 const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date())).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
 const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "2-digit" });
 ---
-<Base title="Search" description="Search posts on Ahmed Zisan's blog.">
+<Base noindex title="Search" description="Search posts on Ahmed Zisan's blog.">
   <div class="mx-auto max-w-3xl pt-36 pb-24">
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/search</p>
     <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>Search</h1>

@@ -26,7 +26,10 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day:
 <Base
   title={post.data.seoTitle ?? post.data.title}
   description={post.data.seoDescription ?? post.data.description}
-  image={post.data.cover}
+  image="https://wkazisan.ami.bd/og.png"
+  imageAlt={post.data.coverAlt ?? post.data.title}
+  publishedTime={post.data.date.toISOString()}
+  modifiedTime={(post.data.updated ?? post.data.date).toISOString()}
   ogType="article"
   lang={post.data.lang}
   schema={{
@@ -36,8 +39,8 @@ const fmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day:
     description: post.data.description,
     datePublished: post.data.date.toISOString(),
     dateModified: (post.data.updated ?? post.data.date).toISOString(),
-    image: post.data.cover ?? "https://wkazisan.pro.bd/og.png",
-    keywords: post.data.tags.join(", "),
+    image: "https://wkazisan.ami.bd/og.png",
+    ...(post.data.tags.length ? { keywords: post.data.tags.join(", ") } : {}),
     articleSection: post.data.section,
     inLanguage: post.data.lang,
     author: { "@id": PERSON_ID },

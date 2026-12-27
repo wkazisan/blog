@@ -5,7 +5,7 @@ import StatsHeader from "@/components/StatsHeader.astro";
 import PostRows from "@/components/PostRows.astro";
 const posts = (await getCollection("blog", ({ data }) => !data.draft && data.date <= new Date() && data.section === "personal")).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf());
 ---
-<Base title="Personal" description="Personal notes by Ahmed Zisan.">
+<Base title="Personal" description="Personal notes by Ahmed Zisan (Waiz Kuruni Ahmed Zisan): writing as a special correspondent, Bangla open-source translation work, and learning industrial automation in public from Mymensingh, Bangladesh.">
   <StatsHeader title="Personal notes, and when" subtitle="The personal side of the notebook: writing, work and learning in public." posts={posts} unit="notes" />
   <div class="mx-auto max-w-3xl pb-24"><PostRows posts={posts} /></div>
 </Base>

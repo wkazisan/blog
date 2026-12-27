@@ -2,7 +2,7 @@
 title: "Diploma Electrical viva ও interview প্রস্তুতি"
 description: "Sub Assistant Engineer viva/interview-তে সাধারণ প্রশ্ন: motor, transformer, protection, earthing।"
 date: 2026-12-26
-tags: ["viva","interview","diploma","electrical"]
+tags: ["career", "electrical"]
 lang: bn
 section: blog
 featured: false

@@ -2,7 +2,7 @@
 title: "DPDC/DESCO বিদ্যুৎ বিল হিসাব — unit, slab ও উদাহরণ"
 description: "বাংলাদেশে বিদ্যুৎ বিল কীভাবে হয়: slab energy charge, demand charge, মিটার ভাড়া ও VAT, উদাহরণসহ।"
 date: 2026-12-26
-tags: ["electricity bill", "DPDC", "DESCO", "Bangladesh"]
+tags: ["electrical", "bangladesh"]
 section: blog
 featured: false
 ---

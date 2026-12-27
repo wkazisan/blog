@@ -22,10 +22,14 @@ interface Props {
   schema?: object | object[];
   noindex?: boolean;
   lang?: string;
+  imageAlt?: string;
+  fullTitle?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
-const { title, description = settings.seo.defaultDescription || site.description, loader = false, snap = false, image, ogType = "website", schema, noindex = false, lang = "en" } = Astro.props;
-const pageTitle = title ? settings.seo.titleTemplate.replace("{title}", title).replace("{site}", site.name) : settings.siteTitle;
+const { title, description = settings.seo.defaultDescription || site.description, loader = false, snap = false, image, ogType = "website", schema, noindex = false, lang = "en", imageAlt, fullTitle, publishedTime, modifiedTime } = Astro.props;
+const pageTitle = fullTitle ?? (title ? settings.seo.titleTemplate.replace("{title}", title).replace("{site}", site.name) : settings.siteTitle);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ?? settings.seo.ogImage;
 const crumbs = Astro.url.pathname.split("/").filter(Boolean);
@@ -49,7 +53,7 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {PREVIEW_NOINDEX || noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow" />}
+    {PREVIEW_NOINDEX || noindex ? <meta name="robots" content={PREVIEW_NOINDEX ? "noindex, nofollow" : "noindex, follow"} /> : <meta name="robots" content="index, follow" />}
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -61,10 +65,13 @@ const schemas = [websiteSchema, ...(crumbs.length > 1 ? [breadcrumb] : []), ...(
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content={lang === "bn" ? "bn_BD" : "en_US"} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {publishedTime && <meta property="article:author" content="https://wkazisan.pro.bd" />}
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:alt" content={imageAlt ?? `${site.name} — ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />

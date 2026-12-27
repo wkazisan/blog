@@ -8,12 +8,25 @@ export async function getStaticPaths() {
   return tags.map((tag) => ({ params: { tag }, props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()) } }));
 }
 const { tag, posts } = Astro.props;
+const intros: Record<string,string> = {
+  automation: "Industrial automation notes: Siemens PLC, VFD, HMI, motor control, star-delta starters and control panel design, written while learning and building.",
+  bangladesh: "Electrical work in Bangladesh conditions: DPDC/DESCO bills, IPS and battery backup, earthing, cable sizing, solar net metering and local practice.",
+  electrical: "Core electrical notes: cable sizing, earthing, protection, motor starting, bills and backup power, with the reasoning behind each number.",
+  solar: "Solar PV notes: rooftop panels, inverters, batteries and net metering in Bangladesh.",
+  education: "The education road: SSC Vocational, diploma in electrical technology, and BSc EEE at Uttara University as a diploma holder.",
+  career: "Career notes for diploma electrical engineers: viva and interview preparation, sub-assistant engineer roles and the diploma-to-BSc path.",
+  writing: "Writing beyond engineering: poetry as আহম্মেদ জিসান, reporting as a special correspondent, and Bangla open-source translation.",
+  poetry: "কবিতা — poems by আহম্মেদ জিসান (Ahmed Zisan).",
+  wattwise: "WattWise: free electrical calculators for Bangladesh, built by Ahmed Zisan.",
+};
+const intro = intros[tag] ?? `Posts tagged ${tag} on Ahmed Zisan's blog.`;
 ---
-<Base title={`#${tag}`} description={`${posts.length} posts tagged ${tag} on Ahmed Zisan's blog.`}>
+<Base title={`#${tag}`} description={`${intro} ${posts.length} ${posts.length === 1 ? "post" : "posts"}.`} noindex={posts.length < 2}>
   <div class="mx-auto max-w-3xl pt-36 pb-24">
     <p class="font-mono text-accent mb-3 text-sm" data-reveal>/topics</p>
     <h1 class="text-3xl font-semibold sm:text-4xl" data-reveal>#{tag} <span class="text-muted text-xl">{posts.length}</span></h1>
+    <p class="text-muted mt-6 max-w-xl leading-relaxed" data-reveal>{intro}</p>
     <div class="mt-12"><PostRows posts={posts} /></div>
-    <p class="mt-10"><a href="/topics" class="link font-mono text-xs">all topics →</a></p>
+    <p class="mt-10"><a href="/topics/" class="link font-mono text-xs">all topics →</a></p>
   </div>
 </Base>

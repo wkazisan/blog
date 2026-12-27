@@ -2,7 +2,7 @@
 title: "PLC basics — Siemens S7-1200 দিয়ে শুরু"
 description: "PLC কী, input/output, scan cycle, ladder logic-এর মূল ধারণা বাংলায়।"
 date: 2026-12-26
-tags: ["PLC","Siemens","automation"]
+tags: ["automation", "bangladesh"]
 lang: bn
 section: blog
 featured: false

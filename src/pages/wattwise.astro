@@ -22,6 +22,7 @@ const schema = {
     <div class="text-body mt-8 space-y-5 leading-relaxed" data-reveal>
       {page.body.split(/\n\n+/).map((para) => <p>{para}</p>)}
       <p><a class="link" href={page.linkUrl}>{page.linkLabel}</a></p>
+      <p class="font-mono text-sm">Related: <a class="link" href="/blog/wattwise-beta/">WattWise beta post</a> · <a class="link" href="/topics/electrical/">electrical notes</a> · <a class="link" href="/topics/bangladesh/">Bangladesh guides</a> · <a class="link" href="/portfolio/">portfolio</a></p>
     </div>
   </div>
 </Base>

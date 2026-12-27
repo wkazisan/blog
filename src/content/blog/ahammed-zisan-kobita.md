@@ -2,7 +2,7 @@
 title: "আহম্মেদ জিসান — কবিতা"
 description: "আহম্মেদ জিসান নামে কবিতা লেখেন Waiz Kuruni Ahmed Zisan। প্রকাশিত কবিতা অপ্রয়োজনীয় প্রিয়জন-এর লিংক।"
 date: 2026-12-26
-tags: ["কবিতা","আহম্মেদ জিসান","poetry"]
+tags: ["poetry", "writing"]
 lang: bn
 section: poetry
 featured: false

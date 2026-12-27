@@ -2,7 +2,7 @@
 title: "Star-Delta starter — কেন, কীভাবে, overload setting"
 description: "Star-delta starting-এ current কমে কেন, contactor arrangement, overload relay setting-এর ধারণা।"
 date: 2026-12-26
-tags: ["star delta","motor","starter"]
+tags: ["automation", "electrical"]
 lang: bn
 section: blog
 featured: false

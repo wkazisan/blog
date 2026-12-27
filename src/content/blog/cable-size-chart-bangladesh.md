@@ -2,7 +2,7 @@
 title: "Cable size হিসাব — current, voltage drop, ampacity"
 description: "Cable size বাছাইয়ে শুধু current নয়, voltage drop ও installation method-ও লাগে।"
 date: 2026-12-26
-tags: ["cable size","voltage drop","Bangladesh"]
+tags: ["electrical", "bangladesh"]
 lang: bn
 section: blog
 featured: false

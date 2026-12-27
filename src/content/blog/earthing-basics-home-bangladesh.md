@@ -2,7 +2,7 @@
 title: "বাসার earthing — কেন লাগে, কীভাবে নিরাপদে করাবেন"
 description: "Earthing কী, কেন জরুরি, rod/plate/chemical ধরন, আর কেন qualified electrician দিয়ে test করাতে হয়।"
 date: 2026-12-26
-tags: ["earthing", "electrical safety", "Bangladesh"]
+tags: ["electrical", "bangladesh"]
 section: blog
 featured: false
 ---

@@ -115,7 +115,7 @@ const segHeight = (count: number) => `${((count / maxQuarter) * 100).toFixed(1)}
                   <span class="tag">{t.tag}</span>
                   <span class="n num">{t.n}</span>
                   <span class="range kicker">{t.range}</span>
-                  <span class="viz" role="img" aria-label={`${t.tag}: ${t.n} posts, ${t.range}`}>
+                  <span class="viz" role="img" aria-label={`${t.tag}: ${t.n} ${t.n === 1 ? "post" : "posts"}, ${t.range}`}>
                     <figure class="strip">
                       <div class="bars">
                         {t.strip.map((q) => (
