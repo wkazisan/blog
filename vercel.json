@@ -226,7 +226,7 @@
       "permanent": true
     },
     {
-      "source": "/:path((?!api/)[^.]*)",
+      "source": "/:path((?!api/)[^.]*[^/])",
       "destination": "/:path/",
       "permanent": true
     }
